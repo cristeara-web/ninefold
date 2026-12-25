@@ -1,0 +1,11 @@
+{
+  "name": "ninefold",
+  "version": "0.1.0",
+  "description": "A roguelike sudoku deckbuilder",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test test/engine.test.js",
+    "simulate": "node test/simulate.js"
+  }
+}

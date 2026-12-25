@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ninefold</title>
+<meta name="claude:search" content="Ninefold is a roguelike sudoku game. You play digit cards from a hand onto a sudoku board to score chips times mult, beat rising targets and boss rules, and buy relics that bend the scoring. It has a midnight-ink and brass look.">
+<style>
+:root{--bg:#14122b;--bg2:#201d42;--line:#4a4580;--paper:#f3ead3;--ink:#1d1a33;--brass:#e7b54a;--chips:#4fb6c9;--mult:#e8637a;--good:#7ccf8a;--dim:#a7a2cc}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 50% -10%,#35306b,var(--bg) 60%) fixed,var(--bg);color:var(--paper);font:15px/1.35 system-ui,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent;user-select:none}
+#app{max-width:460px;margin:0 auto;padding:10px 10px 28px;display:flex;flex-direction:column;gap:10px}
+h1,h2,h3,.num{font-family:Georgia,"Times New Roman",serif}
+h1{font-size:54px;color:var(--brass);letter-spacing:3px;text-align:center;margin-top:6vh}
+h2{font-size:24px;color:var(--brass)}
+.center{text-align:center}.dim{color:var(--dim);font-size:13px}
+button{font:inherit;color:inherit;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--brass);color:var(--ink);border-color:var(--brass);font-weight:700;padding:13px}
+button.on{border-color:var(--brass);color:var(--brass)}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.grow{flex:1}
+.bar{height:8px;background:#0d0b1e;border-radius:4px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--brass);transition:width .3s}
+.boss{color:var(--mult)}
+.calc{display:flex;gap:6px;justify-content:center;align-items:center;min-height:28px}
+.calc b{padding:2px 10px;border-radius:6px;color:var(--ink);min-width:54px;text-align:center}
+.calc .c{background:var(--chips)}.calc .m{background:var(--mult)}
+.board{display:grid;grid-template-columns:repeat(9,1fr);background:var(--ink);border:2px solid var(--brass);border-radius:8px;overflow:hidden;aspect-ratio:1}
+.cell{border:0;border-radius:0;padding:0;background:var(--paper);color:var(--ink);border-right:1px solid #bfb49a;border-bottom:1px solid #bfb49a;font:700 clamp(17px,5.6vw,25px) Georgia,serif;display:flex;align-items:center;justify-content:center;aspect-ratio:1;min-width:0;position:relative}
+.cell:nth-child(3n):not(:nth-child(9n)){border-right:2px solid var(--ink)}
+.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--ink)}
+.cell.mine{color:#8a3fb0}
+.cell.hid{background:#8d87a8;color:var(--ink)}
+.cell.same{background:#f0d58f}
+.cell.sel{background:var(--brass)}
+.cell.flash{animation:flash .7s ease-out}
+.cell.wrong{animation:wrong .6s ease-out}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;font:600 clamp(7px,2.2vw,10px)/1 system-ui;color:#6b6690;place-items:center}
+@keyframes flash{from{background:var(--good);transform:scale(1.25)}}
+@keyframes wrong{0%,60%{background:var(--mult)}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}}
+.hand{display:flex;gap:4px;justify-content:center;min-height:70px;align-items:flex-end}
+.card{flex:1;max-width:46px;height:62px;padding:0;background:var(--paper);color:var(--ink);border:2px solid #bfb49a;font:700 25px Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .12s;min-width:0}
+.card small{font:700 8px system-ui;text-transform:uppercase;letter-spacing:.3px}
+.card.sel{transform:translateY(-9px);border-color:var(--brass);box-shadow:0 0 0 2px var(--brass)}
+.foil{background:linear-gradient(135deg,#dff6fa,#8fd0de)}
+.holo{background:linear-gradient(135deg,#ffd9e6,#cdb8ff,#bdf0ff)}
+.gilded{background:linear-gradient(135deg,#fbe7a1,#d9a62e)}
+.glass{background:linear-gradient(135deg,#fff,#c4d8e8 45%,#fff 55%,#aac2d6)}
+.wild{background:linear-gradient(135deg,#c9f2c4,#f6e9a6,#f3b3c0)}
+.chiprow{display:flex;gap:6px;flex-wrap:wrap}
+.relic{border-color:var(--brass);font-size:12px;padding:5px 8px}
+.tonic{border-color:var(--chips);font-size:12px;padding:5px 8px}
+.item{display:flex;gap:10px;align-items:center;text-align:left;width:100%}
+.item .card{flex:none;width:34px;height:46px;font-size:19px}
+.item b{display:block}.price{color:var(--brass);font-weight:700}
+#toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:9px 14px;border-radius:9px;max-width:92%;width:max-content;opacity:0;pointer-events:none;transition:opacity .2s;font-weight:600;font-size:13px;z-index:5}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Ninefold engine: pure game rules, no DOM. Works in the browser and in Node. */
+(function (root) {
+'use strict';
+
+// ---------- randomness (seeded, state lives in the run so saves resume exactly) ----------
+function rand(run) {
+  let t = (run.rng = (run.rng + 0x6D2B79F5) >>> 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const randInt = (run, n) => Math.floor(rand(run) * n);
+function shuffle(run, a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = randInt(run, i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// ---------- sudoku ----------
+const UNITS = [];
+for (let i = 0; i < 9; i++) {
+  UNITS.push({ type: 'row', cells: [...Array(9)].map((_, k) => i * 9 + k) });
+  UNITS.push({ type: 'col', cells: [...Array(9)].map((_, k) => k * 9 + i) });
+  UNITS.push({ type: 'box', cells: [...Array(9)].map((_, k) => (Math.floor(i / 3) * 3 + Math.floor(k / 3)) * 9 + (i % 3) * 3 + (k % 3)) });
+}
+const CELL_UNITS = [...Array(81)].map((_, c) => UNITS.filter(u => u.cells.includes(c)));
+const PEERS = [...Array(81)].map((_, c) => [...new Set(CELL_UNITS[c].flatMap(u => u.cells))].filter(x => x !== c));
+
+function candidates(grid, c) {
+  if (grid[c]) return [];
+  const used = new Set(PEERS[c].map(p => grid[p]));
+  return [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => !used.has(d));
+}
+
+function solvedGrid(run) {
+  const order = () => shuffle(run, [0, 1, 2]).flatMap(b => shuffle(run, [0, 1, 2]).map(i => b * 3 + i));
+  const rows = order(), cols = order(), digits = shuffle(run, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  return [...Array(81)].map((_, i) => {
+    const r = rows[Math.floor(i / 9)], c = cols[i % 9];
+    return digits[(3 * (r % 3) + Math.floor(r / 3) + c) % 9];
+  });
+}
+
+/* Solvable with naked and hidden singles only. This also proves the solution is unique,
+   so a player never has to guess. */
+function singlesSolvable(puzzle) {
+  const g = puzzle.slice();
+  let progress = true;
+  while (progress) {
+    progress = false;
+    for (let c = 0; c < 81; c++) {
+      if (g[c]) continue;
+      const cand = candidates(g, c);
+      if (cand.length === 1) { g[c] = cand[0]; progress = true; }
+    }
+    for (const u of UNITS) {
+      for (let d = 1; d <= 9; d++) {
+        if (u.cells.some(c => g[c] === d)) continue;
+        const spots = u.cells.filter(c => !g[c] && candidates(g, c).includes(d));
+        if (spots.length === 1) { g[spots[0]] = d; progress = true; }
+      }
+    }
+  }
+  return g.every(Boolean);
+}
+
+function makePuzzle(run, givens) {
+  const solution = solvedGrid(run), puzzle = solution.slice();
+  let left = 81;
+  for (const c of shuffle(run, [...Array(81).keys()])) {
+    if (left <= givens) break;
+    const keep = puzzle[c];
+    puzzle[c] = 0;
+    if (singlesSolvable(puzzle)) left--; else puzzle[c] = keep;
+  }
+  return { solution, puzzle };
+}
+
+// ---------- content ----------
+const EDITIONS = {
+  foil:   { name: 'Foil',   text: '+40 chips' },
+  holo:   { name: 'Prism',  text: '+6 mult' },
+  gilded: { name: 'Gilded', text: '+$2 when placed' },
+  glass:  { name: 'Glass',  text: 'x2 mult, 1 in 4 to shatter' },
+  wild:   { name: 'Wild',   text: 'Becomes whatever the cell needs' },
+};
+
+/* Relics: hook(ctx) edits ctx.chips / ctx.mult / ctx.money. ctx: digit, cell, units[], streak, card, run */
+const RELICS = {
+  abacus:     { name: 'Brass Abacus',     cost: 4, text: '+25 chips on every placement', hook: x => { x.chips += 25; } },
+  candle:     { name: 'Tallow Candle',    cost: 4, text: '+3 mult on every placement', hook: x => { x.mult += 3; } },
+  odd:        { name: 'Odd Fellow',       cost: 4, text: 'Odd digits: +4 mult', hook: x => { if (x.digit % 2) x.mult += 4; } },
+  even:       { name: 'Even Keel',        cost: 4, text: 'Even digits: +45 chips', hook: x => { if (x.digit % 2 === 0) x.chips += 45; } },
+  lowtide:    { name: 'Low Tide',         cost: 5, text: '1, 2, 3: +6 mult', hook: x => { if (x.digit <= 3) x.mult += 6; } },
+  summit:     { name: 'Summit Flag',      cost: 5, text: '7, 8, 9: +60 chips', hook: x => { if (x.digit >= 7) x.chips += 60; } },
+  surveyor:   { name: 'Surveyor',         cost: 6, text: 'Completed row or column: +8 mult', hook: x => { x.mult += 8 * x.units.filter(u => u !== 'box').length; } },
+  boxer:      { name: 'Box Office',       cost: 6, text: 'Completed box: +80 chips and $2', hook: x => { const n = x.units.filter(u => u === 'box').length; x.chips += 80 * n; x.money += 2 * n; } },
+  corner:     { name: 'Cornerstone',      cost: 5, text: 'Corner cell of any box: +5 mult', hook: x => { if ([0, 2].includes(x.cell % 3) && [0, 2].includes(Math.floor(x.cell / 9) % 3)) x.mult += 5; } },
+  heart:      { name: 'Center Stage',     cost: 5, text: 'Center box: x2 mult', hook: x => { const r = Math.floor(x.cell / 9), c = x.cell % 9; if (r > 2 && r < 6 && c > 2 && c < 6) x.mult *= 2; } },
+  diagonal:   { name: 'Crossroads',       cost: 5, text: 'On a main diagonal: x1.5 mult', hook: x => { const r = Math.floor(x.cell / 9), c = x.cell % 9; if (r === c || r + c === 8) x.mult *= 1.5; } },
+  metronome:  { name: 'Metronome',        cost: 7, text: 'Streak of 4 or more: x2 mult', hook: x => { if (x.streak >= 4) x.mult *= 2; } },
+  lucky7:     { name: 'Lucky Seven',      cost: 6, text: 'Placing a 7: x3 mult', hook: x => { if (x.digit === 7) x.mult *= 3; } },
+  tithe:      { name: 'Tithe Box',        cost: 5, text: 'Every 3rd streak step pays $1', hook: x => { if (x.streak % 3 === 0) x.money += 1; } },
+  hoard:      { name: "Dragon's Hoard",   cost: 7, text: '+1 mult per $4 you hold', hook: x => { x.mult += Math.floor(x.run.money / 4); } },
+  minimal:    { name: 'Lone Wolf',        cost: 6, text: 'x3 mult if this is your only relic', hook: x => { if (x.run.relics.length === 1) x.mult *= 3; } },
+  chorus:     { name: 'Chorus',           cost: 8, text: 'Two or more units at once: x3 mult', hook: x => { if (x.units.length >= 2) x.mult *= 3; } },
+  collector:  { name: 'Collector',        cost: 7, text: 'Special cards: x1.5 mult', hook: x => { if (x.card.edition) x.mult *= 1.5; } },
+  satchel:    { name: 'Deep Satchel',     cost: 6, text: '+2 hand size', passive: true },
+  bin:        { name: 'Rag and Bone',     cost: 4, text: '+3 discards each round', passive: true },
+  talisman:   { name: 'Talisman',         cost: 6, text: '+1 heart each round', passive: true },
+};
+
+const TONICS = {
+  reveal:  { name: 'Lantern',     cost: 3, text: 'Fills 3 empty cells for you (no score)' },
+  heal:    { name: 'Salve',       cost: 3, text: 'Restore 1 heart this round' },
+  redraw:  { name: 'Fresh Ink',   cost: 2, text: '+3 discards this round' },
+  foil:    { name: 'Tin Leaf',    cost: 3, text: 'Make the selected card Foil', edition: 'foil' },
+  holo:    { name: 'Moonwater',   cost: 4, text: 'Make the selected card Prism', edition: 'holo' },
+  gilded:  { name: 'Gold Dust',   cost: 3, text: 'Make the selected card Gilded', edition: 'gilded' },
+  glass:   { name: 'Sand Kiln',   cost: 4, text: 'Make the selected card Glass', edition: 'glass' },
+  wild:    { name: 'Changeling',  cost: 5, text: 'Make the selected card Wild', edition: 'wild' },
+  burn:    { name: 'Cinder',      cost: 2, text: 'Destroy the selected card for good' },
+};
+
+const BOSSES = {
+  fog:    { name: 'The Fog',     text: 'Given digits in three boxes are hidden' },
+  miser:  { name: 'The Miser',   text: 'Completing units gives no bonus' },
+  anchor: { name: 'The Anchor',  text: 'No discards' },
+  pinch:  { name: 'The Pinch',   text: 'Hand size is 2 smaller' },
+  static: { name: 'The Static',  text: 'Odd digits score no base chips' },
+  razor:  { name: 'The Razor',   text: 'Only 1 heart' },
+  tax:    { name: 'The Collector', text: 'Each mistake also costs $3' },
+};
+
+// ---------- run ----------
+const ANTES = 6;
+const BASE_TARGET = [400, 850, 1600, 2800, 4800, 8000];
+const BLINDS = [
+  { name: 'Warm-up', mult: 1, reward: 3 },
+  { name: 'Challenge', mult: 1.5, reward: 4 },
+  { name: 'Boss', mult: 2, reward: 5 },
+];
+const MAX_RELICS = 5, MAX_TONICS = 2;
+
+const has = (run, id) => run.relics.includes(id);
+const targetFor = (ante, blind) => Math.round(BASE_TARGET[ante - 1] * BLINDS[blind].mult);
+const boss = run => (run.round && run.round.boss) || null;
+
+function newRun(seed) {
+  const run = { seed: seed >>> 0, rng: seed >>> 0, ante: 1, blind: 0, money: 4, relics: [], tonics: [], deck: [], nextId: 1,
+                phase: 'ready', round: null, shop: null, best: 0, bossId: null };
+  for (let d = 1; d <= 9; d++) for (let i = 0; i < 5; i++) run.deck.push({ id: run.nextId++, digit: d, edition: null });
+  run.bossId = pickBoss(run);
+  return run;
+}
+function pickBoss(run) {
+  const ids = Object.keys(BOSSES).filter(b => b !== run.bossId);
+  return ids[randInt(run, ids.length)];
+}
+
+function handSize(run) { return 7 + (has(run, 'satchel') ? 2 : 0) - (boss(run) === 'pinch' ? 2 : 0); }
+
+function draw(run) {
+  const r = run.round;
+  while (r.hand.length < handSize(run) && r.pile.length) r.hand.push(r.pile.pop());
+}
+
+function startRound(run) {
+  const bossId = run.blind === 2 ? run.bossId : null;
+  const givens = 44 - (run.ante - 1) * 2;
+  const { solution, puzzle } = makePuzzle(run, givens);
+  const hidden = [];
+  if (bossId === 'fog') {
+    for (const b of shuffle(run, [0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 3))
+      for (const c of UNITS[b * 3 + 2].cells) if (puzzle[c]) hidden.push(c);
+  }
+  const hearts = bossId === 'razor' ? 1 : 3 + (has(run, 'talisman') ? 1 : 0);
+  run.round = {
+    boss: bossId, solution, grid: puzzle, given: puzzle.map(Boolean), hidden,
+    pile: shuffle(run, run.deck.map(c => ({ ...c }))), hand: [],
+    score: 0, target: targetFor(run.ante, run.blind), hearts, maxHearts: hearts,
+    discards: bossId === 'anchor' ? 0 : 3 + (has(run, 'bin') ? 3 : 0), streak: 0,
+  };
+  run.phase = 'play';
+  draw(run);
+}
+
+/* Score a correct placement. Returns the breakdown without changing the run. */
+function scoreFor(run, card, cell, digit, units) {
+  const r = run.round;
+  const ctx = { run, card, cell, digit, units, streak: r.streak + 1, money: 0,
+                chips: boss(run) === 'static' && digit % 2 ? 0 : 10 + digit * 2,
+                mult: 1 + Math.min(r.streak, 5) };
+  if (boss(run) !== 'miser') {
+    ctx.chips += 40 * units.length;
+    ctx.mult += 3 * units.length;
+  }
+  if (card.edition === 'foil') ctx.chips += 40;
+  if (card.edition === 'holo') ctx.mult += 6;
+  if (card.edition === 'gilded') ctx.money += 2;
+  // additive relics resolve before multiplicative ones because of the order in RELICS
+  for (const id of Object.keys(RELICS)) if (has(run, id) && RELICS[id].hook) RELICS[id].hook(ctx);
+  if (card.edition === 'glass') ctx.mult *= 2;
+  ctx.total = Math.round(ctx.chips * ctx.mult);
+  return ctx;
+}
+
+function completedUnits(grid, cell) {
+  return CELL_UNITS[cell].filter(u => u.cells.every(c => grid[c])).map(u => u.type);
+}
+
+function play(run, cardId, cell) {
+  const r = run.round;
+  if (run.phase !== 'play' || r.grid[cell]) return null;
+  const i = r.hand.findIndex(c => c.id === cardId);
+  if (i < 0) return null;
+  const card = r.hand[i];
+  const digit = card.edition === 'wild' ? r.solution[cell] : card.digit;
+  r.hand.splice(i, 1);
+  if (digit !== r.solution[cell]) {
+    r.hearts--; r.streak = 0;
+    if (boss(run) === 'tax') run.money = Math.max(0, run.money - 3);
+    draw(run);
+    checkEnd(run);
+    return { ok: false };
+  }
+  r.grid[cell] = digit;
+  const units = completedUnits(r.grid, cell);
+  const res = scoreFor(run, card, cell, digit, units);
+  r.streak++;
+  r.score += res.total;
+  run.money += res.money;
+  run.best = Math.max(run.best, res.total);
+  let shattered = false;
+  if (card.edition === 'glass' && rand(run) < 0.25) {
+    run.deck = run.deck.filter(c => c.id !== card.id); shattered = true;
+  }
+  draw(run);
+  checkEnd(run);
+  return { ok: true, chips: res.chips, mult: res.mult, total: res.total, money: res.money, units, shattered };
+}
+
+function discard(run, ids) {
+  const r = run.round;
+  if (run.phase !== 'play' || !r.discards || !ids.length) return false;
+  r.hand = r.hand.filter(c => !ids.includes(c.id));
+  r.discards--;
+  draw(run);
+  checkEnd(run);
+  return true;
+}
+
+function checkEnd(run) {
+  const r = run.round;
+  if (run.phase !== 'play') return;
+  if (r.score >= r.target) return win(run);
+  if (r.hearts <= 0 || !r.hand.length || r.grid.every(Boolean)) { run.phase = 'lost'; return; }
+  // soft lock: no card fits any empty cell and nothing left to discard with
+  if (!r.discards && !r.hand.some(c => c.edition === 'wild' || r.grid.some((v, i) => !v && r.solution[i] === c.digit))) run.phase = 'lost';
+}
+
+function win(run) {
+  const reward = BLINDS[run.blind].reward, hearts = run.round.hearts;
+  const interest = Math.min(5, Math.floor(run.money / 5));
+  run.money += reward + hearts + interest;
+  run.payout = { reward, hearts, interest, total: reward + hearts + interest };
+  if (run.ante === ANTES && run.blind === 2) { run.phase = 'won'; return; }
+  run.phase = 'shop';
+  stockShop(run);
+}
+
+function stockShop(run) {
+  const relics = shuffle(run, Object.keys(RELICS).filter(id => !has(run, id))).slice(0, 2);
+  const tonics = shuffle(run, Object.keys(TONICS)).slice(0, 2);
+  const editions = Object.keys(EDITIONS);
+  const cards = [0, 1].map(() => ({ id: run.nextId++, digit: 1 + randInt(run, 9), edition: editions[randInt(run, editions.length)] }));
+  run.shop = {
+    rerollCost: run.shop ? run.shop.rerollCost : 3,
+    items: [
+      ...relics.map(id => ({ kind: 'relic', id, cost: RELICS[id].cost })),
+      ...tonics.map(id => ({ kind: 'tonic', id, cost: TONICS[id].cost })),
+      ...cards.map(card => ({ kind: 'card', card, cost: 3 })),
+    ],
+  };
+}
+
+function canBuy(run, item) {
+  if (!item || item.sold || run.money < item.cost) return false;
+  if (item.kind === 'relic') return run.relics.length < MAX_RELICS;
+  if (item.kind === 'tonic') return run.tonics.length < MAX_TONICS;
+  return true;
+}
+function buy(run, index) {
+  const item = run.shop.items[index];
+  if (run.phase !== 'shop' || !canBuy(run, item)) return false;
+  run.money -= item.cost; item.sold = true;
+  if (item.kind === 'relic') run.relics.push(item.id);
+  else if (item.kind === 'tonic') run.tonics.push(item.id);
+  else run.deck.push({ ...item.card });
+  return true;
+}
+function reroll(run) {
+  const cost = run.shop.rerollCost;
+  if (run.phase !== 'shop' || run.money < cost) return false;
+  run.money -= cost;
+  stockShop(run);
+  run.shop.rerollCost = cost + 1;
+  return true;
+}
+function sellRelic(run, id) {
+  if (!has(run, id) || run.phase !== 'shop') return false;
+  run.relics = run.relics.filter(r => r !== id);
+  run.money += Math.floor(RELICS[id].cost / 2);
+  return true;
+}
+function nextRound(run) {
+  if (run.phase !== 'shop') return;
+  run.shop = null; run.round = null;
+  run.blind++;
+  if (run.blind > 2) { run.blind = 0; run.ante++; run.bossId = pickBoss(run); }
+  run.phase = 'ready';
+}
+
+function useTonic(run, index, cardId) {
+  const id = run.tonics[index], r = run.round, t = TONICS[id];
+  if (!t || run.phase !== 'play') return false;
+  const card = r.hand.find(c => c.id === cardId);
+  if ((t.edition || id === 'burn') && !card) return false;
+  if (id === 'heal' && r.hearts >= r.maxHearts) return false;
+  run.tonics.splice(index, 1);
+  if (t.edition) {
+    card.edition = t.edition;
+    const own = run.deck.find(c => c.id === card.id);
+    if (own) own.edition = t.edition;
+  } else if (id === 'burn') {
+    r.hand = r.hand.filter(c => c !== card);
+    run.deck = run.deck.filter(c => c.id !== card.id);
+    draw(run);
+  } else if (id === 'heal') r.hearts++;
+  else if (id === 'redraw') r.discards += 3;
+  else if (id === 'reveal') {
+    const empty = shuffle(run, r.grid.map((v, i) => (v ? -1 : i)).filter(i => i >= 0));
+    for (const c of empty.slice(0, 3)) { r.grid[c] = r.solution[c]; r.given[c] = true; }
+  }
+  checkEnd(run);
+  return true;
+}
+
+const api = { rand, UNITS, PEERS, candidates, singlesSolvable, makePuzzle, EDITIONS, RELICS, TONICS, BOSSES, BLINDS, ANTES,
+  MAX_RELICS, MAX_TONICS, targetFor, newRun, handSize, startRound, scoreFor, completedUnits, play, discard, canBuy, buy,
+  reroll, sellRelic, nextRound, useTonic };
+if (typeof module !== 'undefined') module.exports = api; else root.NF = api;
+})(this);
+
+/* Ninefold UI */
+(function () {
+'use strict';
+const KEY = 'ninefold-save-v1';
+const app = document.getElementById('app');
+let run = null, notes = {}, ui = {}, sound = true;
+
+const resetUi = () => { ui = { card: null, cell: null, discarding: null, flash: null, wrong: null, last: null }; };
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ run, notes, sound })); } catch {} };
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+let audio;
+function tone(freqs, type = 'triangle') {
+  if (!sound) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.07;
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.2);
+    });
+  } catch {}
+}
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const btn = (act, label, cls = '', extra = '') => `<button class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
+const cardFace = c => c.edition === 'wild' ? '★<small>wild</small>' : `${c.digit}${c.edition ? `<small>${NF.EDITIONS[c.edition].name}</small>` : ''}`;
+
+function relicRow(sellable) {
+  if (!run.relics.length) return '<p class="dim">No relics yet. Buy them in the shop.</p>';
+  return `<div class="chiprow">${run.relics.map(id => btn('relic', NF.RELICS[id].name + (sellable ? ` · sell $${Math.floor(NF.RELICS[id].cost / 2)}` : ''), 'relic', `data-id="${id}"`)).join('')}</div>`;
+}
+
+const HELP = `<div class="panel"><h3>How to play</h3>
+<p>Tap a card, then tap the empty cell where that digit belongs. A correct placement scores <b>chips × mult</b>. A wrong one costs a heart.</p>
+<p>Reach the target score to clear the round; you don't need to finish the board.</p>
+<p>Consecutive correct cards build a streak (more mult). Completing a row, column or box pays a big bonus.</p>
+<p>Stuck with a bad hand? Discard. Every puzzle can be solved without guessing.</p></div>`;
+
+function title() {
+  return `<h1>NINEFOLD</h1><p class="center dim">A roguelike sudoku of cards, streaks and relics</p>
+  ${run && !['won', 'lost'].includes(run.phase) ? btn('continue', `Continue run · Ante ${run.ante}`, 'primary') : ''}
+  ${btn('new', 'New run', run && !['won', 'lost'].includes(run.phase) ? '' : 'primary')}
+  ${btn('sound', `Sound: ${sound ? 'on' : 'off'}`)}
+  ${HELP}`;
+}
+
+function ready() {
+  const b = NF.BLINDS[run.blind], boss = run.blind === 2 ? NF.BOSSES[run.bossId] : null;
+  const next = NF.BOSSES[run.bossId];
+  return `<div class="row"><span class="dim">Ante ${run.ante} of ${NF.ANTES}</span><span class="price">$${run.money}</span></div>
+  <div class="panel center"><h2 class="${boss ? 'boss' : ''}">${boss ? boss.name : b.name}</h2>
+  ${boss ? `<p class="boss">${boss.text}</p>` : ''}
+  <p>Score <b class="num">${NF.targetFor(run.ante, run.blind).toLocaleString()}</b> · Reward $${b.reward}</p></div>
+  ${boss ? '' : `<p class="dim center">Boss this ante: ${next.name}. ${next.text}.</p>`}
+  ${btn('start', 'Deal the board', 'primary')}${relicRow(false)}${btn('menu', 'Menu')}`;
+}
+
+function board() {
+  const r = run.round;
+  const card = r.hand.find(c => c.id === ui.card);
+  const focus = card && card.edition !== 'wild' ? card.digit : ui.cell != null && !r.hidden.includes(ui.cell) ? r.grid[ui.cell] : 0;
+  return `<div class="board">${r.grid.map((v, i) => {
+    const hid = r.hidden.includes(i);
+    const cls = ['cell', v && !r.given[i] && 'mine', hid && 'hid', focus && v === focus && !hid && 'same',
+      ui.cell === i && 'sel', ui.flash === i && 'flash', ui.wrong === i && 'wrong'].filter(Boolean).join(' ');
+    const marks = notes[i] || [];
+    const body = hid ? '?' : v ? v : marks.length ? `<span class="notes">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<span>${marks.includes(d) ? d : ''}</span>`).join('')}</span>` : '';
+    return btn('cell', body, cls, `data-id="${i}" aria-label="row ${Math.floor(i / 9) + 1} column ${i % 9 + 1} ${hid ? 'hidden' : v || 'empty'}"`);
+  }).join('')}</div>`;
+}
+
+function play() {
+  const r = run.round, boss = r.boss && NF.BOSSES[r.boss];
+  const hand = r.hand.slice().sort((a, b) => a.digit - b.digit);
+  const last = ui.last ? `<b class="c num">${ui.last.chips}</b>×<b class="m num">${+ui.last.mult.toFixed(1)}</b>= <b class="num" style="background:var(--brass)">${ui.last.total}</b>`
+    : `<span class="dim">Streak ${r.streak} · next base mult ×${1 + Math.min(r.streak, 5)}</span>`;
+  return `<div class="panel"><div class="row"><span class="${boss ? 'boss' : ''}">Ante ${run.ante} · ${boss ? boss.name : NF.BLINDS[run.blind].name}</span><span class="price">$${run.money}</span></div>
+    <div class="row"><span class="num" style="font-size:22px">${r.score.toLocaleString()} <span class="dim">/ ${r.target.toLocaleString()}</span></span><span aria-label="${r.hearts} hearts" style="color:var(--mult)">${'♥'.repeat(r.hearts)}${'♡'.repeat(Math.max(0, r.maxHearts - r.hearts))}</span></div>
+    <div class="bar"><i style="width:${Math.min(100, 100 * r.score / r.target)}%"></i></div>
+    ${boss ? `<p class="boss" style="font-size:13px">${boss.text}</p>` : ''}</div>
+  <div class="calc">${last}</div>
+  ${board()}
+  <div class="hand">${hand.map(c => btn('card', cardFace(c), `card ${c.edition || ''} ${ui.card === c.id || (ui.discarding && ui.discarding.includes(c.id)) ? 'sel' : ''}`, `data-id="${c.id}"`)).join('')}</div>
+  <div class="row">
+    ${ui.discarding
+      ? btn('dodiscard', `Throw away ${ui.discarding.length}`, 'primary grow', ui.discarding.length ? '' : 'disabled') + btn('discard', 'Cancel')
+      : btn('discard', `Discard (${r.discards})`, 'grow', r.discards ? '' : 'disabled') + btn('notes', `Notes: ${ui.noting ? 'on' : 'off'}`, `grow ${ui.noting ? 'on' : ''}`) + btn('menu', 'Menu')}
+  </div>
+  <div class="chiprow">${run.tonics.map((id, i) => btn('tonic', NF.TONICS[id].name, 'tonic', `data-id="${i}" title="${esc(NF.TONICS[id].text)}"`)).join('')}</div>
+  ${relicRow(false)}
+  <p class="dim center">${r.pile.length} cards left in the deck</p>`;
+}
+
+function shop() {
+  const p = run.payout;
+  return `<div class="row"><h2>The Stall</h2><span class="price num" style="font-size:22px">$${run.money}</span></div>
+  <p class="dim">Round cleared: +$${p.total} (reward $${p.reward}, hearts $${p.hearts}, interest $${p.interest})</p>
+  ${run.shop.items.map((it, i) => {
+    const d = it.kind === 'relic' ? NF.RELICS[it.id] : it.kind === 'tonic' ? NF.TONICS[it.id]
+      : { name: `${NF.EDITIONS[it.card.edition].name} card`, text: NF.EDITIONS[it.card.edition].text + ' · joins your deck' };
+    const face = it.kind === 'card' ? `<span class="card ${it.card.edition}">${cardFace(it.card)}</span>` : '';
+    const kind = { relic: 'Relic', tonic: 'Tonic', card: 'Card' }[it.kind];
+    return btn('buy', `${face}<span class="grow"><b>${d.name}</b><span class="dim">${kind} · ${d.text}</span></span><span class="price">${it.sold ? 'sold' : '$' + it.cost}</span>`,
+      'item', `data-id="${i}" ${NF.canBuy(run, it) ? '' : 'disabled'}`);
+  }).join('')}
+  ${btn('reroll', `Reroll · $${run.shop.rerollCost}`, '', run.money < run.shop.rerollCost ? 'disabled' : '')}
+  <p class="dim">Your relics (${run.relics.length}/${NF.MAX_RELICS}) · tonics ${run.tonics.length}/${NF.MAX_TONICS}</p>${relicRow(true)}
+  ${btn('next', 'Next round', 'primary')}`;
+}
+
+function end() {
+  const won = run.phase === 'won';
+  return `<h1 style="font-size:36px">${won ? 'YOU WIN' : 'RUN OVER'}</h1>
+  <p class="center">${won ? 'All six antes cleared.' : `You reached ante ${run.ante} with ${run.round.score.toLocaleString()} of ${run.round.target.toLocaleString()}.`}</p>
+  <p class="center dim">Best single placement: ${run.best.toLocaleString()} · seed ${run.seed}</p>
+  ${btn('new', 'New run', 'primary')}${btn('menu', 'Menu')}`;
+}
+
+let screen = 'title';
+function render() {
+  app.innerHTML = screen === 'title' ? title() : { ready, play, shop, won: end, lost: end }[run.phase]();
+  ui.flash = ui.wrong = null;
+}
+
+function placeOn(i) {
+  const res = NF.play(run, ui.card, i);
+  if (!res) return;
+  delete notes[i];
+  ui.card = null;
+  if (res.ok) {
+    ui.flash = i; ui.cell = i; ui.last = res;
+    tone(res.units.length ? [523, 659, 784, 1047] : [440 + 40 * run.round.streak, 660 + 40 * run.round.streak]);
+    // a placed digit can no longer be a pencil mark anywhere it sees
+    for (const p of NF.PEERS[i]) if (notes[p]) notes[p] = notes[p].filter(d => d !== run.round.grid[i]);
+    if (res.shattered) toast('The glass card shattered.');
+    else if (res.units.length) toast(`Completed ${res.units.join(' + ')}!`);
+  } else {
+    ui.wrong = i; ui.last = null;
+    tone([180, 130], 'sawtooth');
+    toast('Not there. You lose a heart and the card.');
+  }
+}
+
+const actions = {
+  new() {
+    const live = screen === 'title' && run && !['won', 'lost'].includes(run.phase);
+    if (live && !ui.confirmNew) { ui.confirmNew = true; toast('Tap New run again to abandon your current run.'); return; }
+    run = NF.newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0); notes = {}; resetUi(); screen = 'game';
+  },
+  continue() { screen = 'game'; },
+  menu() { screen = 'title'; resetUi(); },
+  sound() { sound = !sound; },
+  start() { NF.startRound(run); notes = {}; resetUi(); },
+  card(id) {
+    id = +id;
+    if (ui.discarding) { const d = ui.discarding; d.includes(id) ? d.splice(d.indexOf(id), 1) : d.push(id); return; }
+    ui.card = ui.card === id ? null : id; ui.cell = null;
+  },
+  cell(i) {
+    i = +i;
+    const r = run.round;
+    if (ui.discarding || r.grid[i] || ui.card == null) { ui.cell = i; if (r.grid[i]) ui.card = null; return; }
+    if (ui.noting) {
+      const c = r.hand.find(x => x.id === ui.card);
+      if (c.edition === 'wild') return toast('A wild card has no digit to note.');
+      const m = notes[i] || [];
+      notes[i] = m.includes(c.digit) ? m.filter(d => d !== c.digit) : [...m, c.digit];
+      return;
+    }
+    placeOn(i);
+  },
+  notes() { ui.noting = !ui.noting; if (ui.noting) toast('Notes: pick a card, tap cells to pencil it in.'); },
+  discard() { ui.discarding = ui.discarding ? null : ui.card != null ? [ui.card] : []; ui.card = null; },
+  dodiscard() { if (NF.discard(run, ui.discarding)) tone([300, 240]); ui.discarding = null; },
+  tonic(i) {
+    const t = NF.TONICS[run.tonics[+i]];
+    if (NF.useTonic(run, +i, ui.card)) { toast(`${t.name}: ${t.text}`); ui.card = null; tone([600, 800, 600]); }
+    else toast(t.edition || t.name === 'Cinder' ? `${t.name}: select a card first. ${t.text}.` : 'Your hearts are already full.');
+  },
+  relic(id) {
+    if (run.phase === 'shop') { NF.sellRelic(run, id); return; }
+    toast(`${NF.RELICS[id].name}: ${NF.RELICS[id].text}`);
+  },
+  buy(i) { if (NF.buy(run, +i)) tone([700, 900]); },
+  reroll() { NF.reroll(run); },
+  next() { NF.nextRound(run); resetUi(); },
+};
+
+app.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const before = run && run.phase;
+  actions[el.dataset.act](el.dataset.id);
+  save(); render();
+  if (run && run.phase !== before) {
+    window.scrollTo(0, 0);
+    if (run.phase === 'shop' || run.phase === 'won') tone([523, 659, 784, 1047, 1319]);
+  }
+});
+
+// keyboard: 1-9 picks a card of that digit
+document.addEventListener('keydown', e => {
+  if (screen === 'title' || !run || run.phase !== 'play') return;
+  const c = run.round.hand.find(x => String(x.digit) === e.key && x.edition !== 'wild');
+  if (c) { ui.card = c.id; render(); }
+});
+
+const saved = load();
+if (saved && saved.run) { run = saved.run; notes = saved.notes || {}; sound = saved.sound !== false; }
+resetUi(); render();
+})();
+
+</script>
+</body>
+</html>
