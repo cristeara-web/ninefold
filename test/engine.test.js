@@ -58,3 +58,13 @@ test('clearing a round opens a chest, then the shop', () => {
   assert.ok(run.money > money);
   assert.strictEqual(run.phase, 'shop');
 });
+
+test('one free hint per puzzle, pointing at a correct empty cell', () => {
+  const run = NF.newRun(6); NF.startRound(run);
+  const h = NF.hint(run);
+  assert.strictEqual(run.round.grid[h.cell], 0);
+  assert.strictEqual(run.round.solution[h.cell], h.digit);
+  assert.strictEqual(NF.hint(run), null);
+  NF.startRound(run);
+  assert.ok(NF.hint(run));
+});

@@ -3,7 +3,9 @@
 'use strict';
 const W = 144, H = 58, GROUND = 46;
 const canvas = document.createElement('canvas');
-canvas.width = W; canvas.height = H; canvas.className = 'scene';
+// whole-number upscale of the game grid, so pixel art and lettering are both sharp
+const K = Math.max(3, Math.min(9, Math.round(Math.min(440, root.innerWidth || 360) * (root.devicePixelRatio || 1) / W)));
+canvas.width = W * K; canvas.height = H * K; canvas.className = 'scene';
 canvas.setAttribute('aria-label', 'Your adventurer walking through the land');
 const g = canvas.getContext('2d');
 
@@ -162,6 +164,7 @@ function prop(x, i) {
 }
 
 function draw() {
+  g.setTransform(K, 0, 0, K, 0, 0);
   g.save();
   if (shake && !calm) g.translate(rnd(3) - 1, rnd(3) - 1);
   const sky = g.createLinearGradient(0, 0, 0, GROUND);

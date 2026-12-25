@@ -17,7 +17,17 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.11.1' }
+      - name: Reuse the signing key between builds
+        uses: actions/cache@v4
+        with: { path: ~/.ninefold, key: ninefold-debug-keystore-v1 }
+      - name: Create the signing key if there is none
+        run: |
+          mkdir -p ~/.ninefold
+          test -f ~/.ninefold/debug.keystore || keytool -genkeypair -keystore ~/.ninefold/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Ninefold Debug"
+          keytool -list -v -keystore ~/.ninefold/debug.keystore -storepass android | grep SHA256:
       - run: gradle -p android assembleDebug
+        env:
+          NINEFOLD_KEYSTORE: /home/runner/.ninefold/debug.keystore
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk ninefold.apk
       - uses: actions/upload-artifact@v4
         with: { name: ninefold-apk, path: ninefold.apk }

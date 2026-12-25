@@ -239,6 +239,19 @@ function play(run, cardId, cell) {
   return { ok: true, chips: res.chips, mult: res.mult, total: res.total, money: res.money, units, shattered };
 }
 
+/* One free hint per puzzle: point at an easy cell, preferring one the hand can fill right now. */
+function hint(run) {
+  const r = run.round;
+  if (run.phase !== 'play' || r.hint != null) return null;
+  const inHand = c => r.hand.some(k => k.edition === 'wild' || k.digit === r.solution[c]);
+  const visible = r.grid.map((v, i) => (r.hidden.includes(i) ? 0 : v));
+  const rank = c => (inHand(c) ? 0 : 100) + candidates(visible, c).length;
+  const empty = r.grid.map((v, i) => (v ? -1 : i)).filter(i => i >= 0).sort((a, b) => rank(a) - rank(b));
+  if (!empty.length) return null;
+  r.hint = empty[0];
+  return { cell: r.hint, digit: r.solution[r.hint], inHand: inHand(r.hint) };
+}
+
 function discard(run, ids) {
   const r = run.round;
   if (run.phase !== 'play' || !r.discards || !ids.length) return false;
@@ -373,6 +386,6 @@ function useTonic(run, index, cardId) {
 
 const api = { rand, UNITS, PEERS, candidates, singlesSolvable, makePuzzle, EDITIONS, RELICS, TONICS, BOSSES, BLINDS, ANTES,
   MAX_RELICS, MAX_TONICS, targetFor, newRun, handSize, startRound, scoreFor, completedUnits, play, discard, canBuy, buy,
-  reroll, sellRelic, nextRound, useTonic, claim };
+  reroll, sellRelic, nextRound, useTonic, claim, hint };
 if (typeof module !== 'undefined') module.exports = api; else root.NF = api;
 })(this);

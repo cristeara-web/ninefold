@@ -19,14 +19,14 @@ function text(str, px, colors, shadow) {
     if (G[ch]) {
       G[ch].split(' ').forEach((row, y) => [...row].forEach((bit, i) => {
         if (bit !== '1') return;
-        front += `<rect x="${x + i}" y="${y}" width="1.04" height="1.04" fill="${colors[Math.min(colors.length - 1, Math.floor(y * colors.length / 7))]}"/>`;
+        front += `<rect x="${x + i}" y="${y}" width="1" height="1" fill="${colors[Math.min(colors.length - 1, Math.floor(y * colors.length / 7))]}"/>`;
         if (shadow) back += `<rect x="${x + i + 0.7}" y="${y + 0.7}" width="1" height="1" fill="${shadow}"/>`;
       }));
       x += 6;
     } else x += 4;
   }
   const w = x - 1 + 1, h = 8;
-  return `<svg viewBox="0 0 ${w} ${h}" style="width:${w * px}px;max-width:100%;height:auto" role="img" aria-label="${str}">${back}${front}</svg>`;
+  return `<svg shape-rendering="crispEdges" viewBox="0 0 ${w} ${h}" style="width:${w * px}px;max-width:100%;height:auto" role="img" aria-label="${str}">${back}${front}</svg>`;
 }
 root.Pixel = { text };
 })(this);
