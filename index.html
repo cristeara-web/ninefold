@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ninefold</title>
-<meta name="claude:search" content="Ninefold is a roguelike sudoku game. You play digit cards from a hand onto a sudoku board to score chips times mult, beat rising targets and boss rules, and buy relics that bend the scoring. It has a midnight-ink and brass look.">
+<title>Ninefold Quest</title>
+<meta name="claude:search" content="Ninefold Quest is an 80s arcade style roguelike sudoku. You play digit cards onto a sudoku board, and each correct number makes a pixel adventurer defeat a monster as he walks through changing lands. It has treasure chests, a shop, bosses and trophies.">
 <style>
 :root{--bg:#14122b;--bg2:#201d42;--line:#4a4580;--paper:#f3ead3;--ink:#1d1a33;--brass:#e7b54a;--chips:#4fb6c9;--mult:#e8637a;--good:#7ccf8a;--dim:#a7a2cc}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -58,6 +58,52 @@ button.on{border-color:var(--brass);color:var(--brass)}
 #toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:9px 14px;border-radius:9px;max-width:92%;width:max-content;opacity:0;pointer-events:none;transition:opacity .2s;font-weight:600;font-size:13px;z-index:5}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- arcade skin ---- */
+:root{--bg:#0d0724;--bg2:#1b1040;--line:#5b3fb0;--brass:#ffd23a;--chips:#5af0ff;--mult:#ff4fa0;--dim:#b3a6e6}
+body{background:linear-gradient(#0d0724,#1c0b45 60%,#3a0f5c) fixed;font-family:ui-monospace,"Roboto Mono",Menlo,monospace;font-size:14px;overflow-x:hidden}
+body::before{content:"";position:fixed;left:-50%;right:-50%;bottom:0;height:34vh;z-index:-1;background:linear-gradient(#ff4fa055 1px,transparent 1px) 0 0/100% 24px,linear-gradient(90deg,#5af0ff40 1px,transparent 1px) 0 0/40px 100%;transform:perspective(220px) rotateX(55deg);transform-origin:bottom;animation:grid 1.4s linear infinite}
+body.crt::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(#0000 0 2px,#0000002e 2px 3px),radial-gradient(#0000 60%,#0008)}
+@keyframes grid{to{background-position:0 24px,0 0}}
+h1,h2,h3,.num{font-family:inherit}
+button{background:linear-gradient(#2a1a5e,#1b1040);border:2px solid var(--line);box-shadow:0 3px 0 #07031a;text-transform:uppercase;font-size:13px;font-weight:700;letter-spacing:.5px;transition:transform .08s,box-shadow .08s,filter .15s}
+button:not(:disabled):active{transform:translateY(3px);box-shadow:0 0 0 #07031a;filter:brightness(1.3)}
+button.primary{background:linear-gradient(#ffe86a,#ff9a2a);border-color:#fff2b0;color:#3a0f3c;box-shadow:0 4px 0 #8a2a5a,0 0 18px #ffb03a66}
+.panel{background:#1b1040e6;box-shadow:0 0 0 1px #0007,0 0 14px #7a4aff33}
+.cell,.card{text-transform:none;box-shadow:none}
+.cell{font-family:ui-monospace,"Roboto Mono",Menlo,monospace}
+.board{box-shadow:0 0 18px #ffd23a55}
+.card{font-family:inherit;animation:deal .22s ease-out}
+.item{text-transform:none;letter-spacing:0}.item b{text-transform:uppercase}
+@keyframes deal{from{transform:translateY(14px);opacity:0}}
+.scene{display:block;width:100%;image-rendering:pixelated;border:3px solid var(--line);border-radius:10px;box-shadow:0 0 16px #5af0ff44;cursor:pointer;flex:none}
+.hi{text-align:center;color:var(--mult);letter-spacing:3px;font-weight:700;margin-top:6px}
+.logo{display:flex;flex-direction:column;align-items:center;gap:4px;filter:drop-shadow(0 0 10px #ff4fa088);animation:bob 2.4s ease-in-out infinite;margin:10px 0}
+.logo>div{display:flex;justify-content:center}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.blink{text-align:center;color:var(--chips);letter-spacing:3px;animation:blink 1.1s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+.menu{display:flex;flex-direction:column;gap:11px}.menu button{padding:13px}
+.outfits{justify-content:center}
+.trophy{display:flex;gap:10px;align-items:center;opacity:.6}.trophy.got{opacity:1;border-color:var(--brass)}
+.star{font-size:24px;color:var(--brass)}
+.icon{font-size:26px}
+.loot{animation:pop .35s both ease-out;border-color:var(--brass);padding:13px}
+@keyframes pop{from{transform:scale(.5);opacity:0}70%{transform:scale(1.05)}}
+.chestbox{display:flex;justify-content:center}
+.chest{width:64px;height:44px;border:4px solid #5a2a10;border-radius:14px 14px 4px 4px;background:linear-gradient(#c87a2a 45%,#ffd23a 45% 58%,#a85a1a 58%);position:relative;animation:shake 1.6s ease-in-out infinite;box-shadow:0 0 22px #ffd23a88}
+.chest i{position:absolute;top:-10px;left:8px;width:5px;height:5px;background:#fff6b0;animation:spark 1.2s ease-out infinite}
+.chest i:nth-child(2){left:27px;animation-delay:.4s}.chest i:nth-child(3){left:46px;animation-delay:.8s}
+@keyframes spark{to{transform:translateY(-18px);opacity:0}}
+@keyframes shake{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-6deg)}84%{transform:rotate(6deg)}92%{transform:rotate(-3deg)}}
+.calc b{animation:pop .3s ease-out}
+.frozen button{pointer-events:none}
+#toast{z-index:10}
+#toast.gold{background:var(--brass);box-shadow:0 0 22px var(--brass)}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+#app.playing{gap:6px;padding-top:6px}
+.playing .panel{padding:4px 10px}.playing .bar{margin:2px 0;height:6px}
+.playing .calc{min-height:22px}.playing .hand{min-height:66px}.playing .card{height:58px}
 
 </style>
 </head>
@@ -245,7 +291,7 @@ function startRound(run) {
     boss: bossId, solution, grid: puzzle, given: puzzle.map(Boolean), hidden,
     pile: shuffle(run, run.deck.map(c => ({ ...c }))), hand: [],
     score: 0, target: targetFor(run.ante, run.blind), hearts, maxHearts: hearts,
-    discards: bossId === 'anchor' ? 0 : 3 + (has(run, 'bin') ? 3 : 0), streak: 0,
+    discards: bossId === 'anchor' ? 0 : 3 + (has(run, 'bin') ? 3 : 0), streak: 0, mistakes: 0,
   };
   run.phase = 'play';
   draw(run);
@@ -284,7 +330,7 @@ function play(run, cardId, cell) {
   const digit = card.edition === 'wild' ? r.solution[cell] : card.digit;
   r.hand.splice(i, 1);
   if (digit !== r.solution[cell]) {
-    r.hearts--; r.streak = 0;
+    r.hearts--; r.streak = 0; r.mistakes++;
     if (boss(run) === 'tax') run.money = Math.max(0, run.money - 3);
     draw(run);
     checkEnd(run);
@@ -331,8 +377,34 @@ function win(run) {
   run.money += reward + hearts + interest;
   run.payout = { reward, hearts, interest, total: reward + hearts + interest };
   if (run.ante === ANTES && run.blind === 2) { run.phase = 'won'; return; }
-  run.phase = 'shop';
+  run.phase = 'chest';
+  run.chest = stockChest(run);
   stockShop(run);
+}
+
+/* Treasure for clearing a round. Bosses and flawless rounds pay better. */
+function stockChest(run) {
+  const isBoss = run.blind === 2, rich = isBoss || !run.round.mistakes;
+  const options = [{ kind: 'money', amount: (isBoss ? 6 : 3) + randInt(run, 3) + (rich ? 1 : 0) }];
+  const tonics = Object.keys(TONICS), editions = Object.keys(EDITIONS);
+  options.push({ kind: 'card', card: { id: run.nextId++, digit: 1 + randInt(run, 9), edition: editions[randInt(run, editions.length)] } });
+  const free = shuffle(run, Object.keys(RELICS).filter(id => !has(run, id)));
+  if (isBoss && run.relics.length < MAX_RELICS && free.length) options.push({ kind: 'relic', id: free[0] });
+  else if (run.tonics.length < MAX_TONICS) options.push({ kind: 'tonic', id: tonics[randInt(run, tonics.length)] });
+  else options.push({ kind: 'money', amount: 5 });
+  return { boss: isBoss, flawless: !run.round.mistakes, options };
+}
+
+function claim(run, index) {
+  const o = run.phase === 'chest' && run.chest.options[index];
+  if (!o) return false;
+  if (o.kind === 'money') run.money += o.amount;
+  else if (o.kind === 'card') run.deck.push({ ...o.card });
+  else if (o.kind === 'relic') run.relics.push(o.id);
+  else run.tonics.push(o.id);
+  run.chest = null;
+  run.phase = 'shop';
+  return true;
 }
 
 function stockShop(run) {
@@ -414,8 +486,281 @@ function useTonic(run, index, cardId) {
 
 const api = { rand, UNITS, PEERS, candidates, singlesSolvable, makePuzzle, EDITIONS, RELICS, TONICS, BOSSES, BLINDS, ANTES,
   MAX_RELICS, MAX_TONICS, targetFor, newRun, handSize, startRound, scoreFor, completedUnits, play, discard, canBuy, buy,
-  reroll, sellRelic, nextRound, useTonic };
+  reroll, sellRelic, nextRound, useTonic, claim };
 if (typeof module !== 'undefined') module.exports = api; else root.NF = api;
+})(this);
+
+/* Original 5x7 pixel lettering, used for the logo and headings */
+(function (root) {
+'use strict';
+const G = {
+  A:'01110 10001 10001 11111 10001 10001 10001', B:'11110 10001 10001 11110 10001 10001 11110', C:'01111 10000 10000 10000 10000 10000 01111',
+  D:'11110 10001 10001 10001 10001 10001 11110', E:'11111 10000 10000 11110 10000 10000 11111', F:'11111 10000 10000 11110 10000 10000 10000',
+  G:'01111 10000 10000 10111 10001 10001 01111', H:'10001 10001 10001 11111 10001 10001 10001', I:'11111 00100 00100 00100 00100 00100 11111',
+  J:'00111 00010 00010 00010 00010 10010 01100', K:'10001 10010 10100 11000 10100 10010 10001', L:'10000 10000 10000 10000 10000 10000 11111',
+  M:'10001 11011 10101 10101 10001 10001 10001', N:'10001 11001 10101 10011 10001 10001 10001', O:'01110 10001 10001 10001 10001 10001 01110',
+  P:'11110 10001 10001 11110 10000 10000 10000', Q:'01110 10001 10001 10001 10101 10010 01101', R:'11110 10001 10001 11110 10100 10010 10001',
+  S:'01111 10000 10000 01110 00001 00001 11110', T:'11111 00100 00100 00100 00100 00100 00100', U:'10001 10001 10001 10001 10001 10001 01110',
+  V:'10001 10001 10001 10001 10001 01010 00100', W:'10001 10001 10001 10101 10101 11011 10001', X:'10001 10001 01010 00100 01010 10001 10001',
+  Y:'10001 10001 01010 00100 00100 00100 00100', Z:'11111 00001 00010 00100 01000 10000 11111', '!':'00100 00100 00100 00100 00100 00000 00100',
+};
+/* returns an inline SVG; colors run top to bottom across the 7 pixel rows */
+function text(str, px, colors, shadow) {
+  let x = 0, front = '', back = '';
+  for (const ch of str.toUpperCase()) {
+    if (G[ch]) {
+      G[ch].split(' ').forEach((row, y) => [...row].forEach((bit, i) => {
+        if (bit !== '1') return;
+        front += `<rect x="${x + i}" y="${y}" width="1.04" height="1.04" fill="${colors[Math.min(colors.length - 1, Math.floor(y * colors.length / 7))]}"/>`;
+        if (shadow) back += `<rect x="${x + i + 0.7}" y="${y + 0.7}" width="1" height="1" fill="${shadow}"/>`;
+      }));
+      x += 6;
+    } else x += 4;
+  }
+  const w = x - 1 + 1, h = 8;
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:${w * px}px;max-width:100%;height:auto" role="img" aria-label="${str}">${back}${front}</svg>`;
+}
+root.Pixel = { text };
+})(this);
+
+/* The adventurer: an endless side-scroller drawn on a small canvas */
+(function (root) {
+'use strict';
+const W = 144, H = 58, GROUND = 46;
+const canvas = document.createElement('canvas');
+canvas.width = W; canvas.height = H; canvas.className = 'scene';
+canvas.setAttribute('aria-label', 'Your adventurer walking through the land');
+const g = canvas.getContext('2d');
+
+const BIOMES = [
+  { name: 'Whispering Woods', sky: ['#1b1140', '#4b2a7a'], far: '#2c1f5c', mid: '#1d5a52', ground: '#2f7d4f', dirt: '#3a2a3a', prop: 'tree', weather: 'firefly' },
+  { name: 'Amber Dunes', sky: ['#3a1456', '#e8735a'], far: '#a5486a', mid: '#c9774a', ground: '#e8b25a', dirt: '#a86a3c', prop: 'cactus', weather: 'sand' },
+  { name: 'Frostfang Pass', sky: ['#0d1b4c', '#4f8fc0'], far: '#8fb4d8', mid: '#5478a8', ground: '#eef6ff', dirt: '#6f8fb8', prop: 'pine', weather: 'snow' },
+  { name: 'Crystal Caverns', sky: ['#0b0620', '#2a1350'], far: '#32205e', mid: '#492a78', ground: '#6b55a0', dirt: '#241640', prop: 'crystal', weather: 'firefly' },
+  { name: 'Moonlit Graves', sky: ['#060a1e', '#243458'], far: '#1c2646', mid: '#2c3a54', ground: '#4a6260', dirt: '#1e2630', prop: 'grave', weather: 'fog' },
+  { name: 'Ember Wastes', sky: ['#1a0410', '#8a1f2c'], far: '#4a1020', mid: '#2e0c18', ground: '#5a3038', dirt: '#1c0a10', prop: 'spire', weather: 'ember' },
+];
+
+// sprites: one character per pixel
+const HERO_TOP = ['....hhhh....', '...hhhhhh...', '...hsssss...', '...hsksks...', '....ssss....', '..ccttttt...', '.cccttttts..', '.cccttttts..', 'cccbbbbbb...', 'cc..ttttt...'];
+const LEGS = [['....pp.pp...', '...pp...pp..', '..dd.....dd.'], ['.....pppp...', '.....pppp...', '.....dddd...'], ['....pp..pp..', '....pp...pp.', '...dd....dd.'], ['.....pppp...', '......pp....', '.....dddd...']];
+const MONSTERS = {
+  slime:    { pal: { a: '#6fe06a', b: '#2f9a48', k: '#10240f' }, rows: ['....aaaa....', '..aaaaaaaa..', '.aakaaaakaa.', '.aaaaaaaaaa.', 'aaaakkkkaaaa', 'bbbbbbbbbbbb'] },
+  bat:      { pal: { a: '#a06ad8', b: '#5a3590', k: '#ffef5a' }, fly: true, rows: ['b..........b', 'bb..a..a..bb', 'bbb.aaaa.bbb', 'bbbbakakbbbb', '.bbbaaaabbb.', '..b..aa..b..'] },
+  skeleton: { pal: { a: '#efe9d8', b: '#a9a390', k: '#1b1330' }, rows: ['...aaaaa....', '...akaka....', '...aaaaa....', '....aba.....', '..aaaaaaa...', '..a.bab.a...', '..a.aaa.a...', '....bab.....', '...aa.aa....', '...a...a....', '..aa...aa...'] },
+  ghost:    { pal: { a: '#cfe8ff', b: '#86a8e0', k: '#1b1330' }, fly: true, rows: ['...aaaaa....', '..aaaaaaa...', '.aakaaakaa..', '.aakaaakaa..', '.aaaakaaaa..', '.aaaaaaaaab.', '.aaaaaaaabb.', '.a.aa.aa.a..'] },
+  imp:      { pal: { a: '#ff6a5a', b: '#a8283a', k: '#fff27a' }, rows: ['b.......b.', 'bb.aaa.bb.', '..aaaaa...', '..akaka...', '..aaaaa...', 'b.abbba.b.', 'bbaaaaabb.', '...a.a....', '..bb.bb...'] },
+  golem:    { pal: { a: '#9a93a8', b: '#5e586e', k: '#5af0ff' }, rows: ['...aaaaaa...', '...akaaka...', '.bbaaaaaabb.', 'bbbaaaaaabbb', 'bb.aabbaa.bb', 'aa.aaaaaa.aa', '...aa..aa...', '..bbb..bbb..'] },
+  dragon:   { pal: { a: '#e8456a', b: '#8a1f48', k: '#ffef5a', w: '#ffb14a' }, rows: ['..b...........b...', '.bbb.........bbb..', '...aaaa.....bbbbb.', '..akaaaa...bbbbbb.', 'aaaaaaaa..bbbbbbb.', 'wwwaaaaaa.bbbbb...', '.....aaaaaaaaa....', '.....wwaaaaaaaa...', '.....wwwaaaaaaaa..', '......wwaaaa..aaa.', '......aa...aa...aa', '.....bbb..bbb....a'] },
+};
+const OUTFITS = {
+  ranger: { name: 'Ranger', h: '#8a4a2a', t: '#3f9a5a', c: '#24603c', need: null },
+  knight: { name: 'Knight', h: '#c8ccd8', t: '#8a96b0', c: '#c0303a', need: 'boss' },
+  mage:   { name: 'Mage', h: '#4a4ad0', t: '#6a5ae0', c: '#2a2a80', need: 'combo' },
+  shadow: { name: 'Shadow', h: '#222034', t: '#3a3658', c: '#8a3fb0', need: 'flawless' },
+  golden: { name: 'Legend', h: '#ffd75a', t: '#e7a020', c: '#fff2b0', need: 'champion' },
+};
+
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+let biome = BIOMES[0], outfit = 'ranger', hearts = 3, dist = 0, t = 0;
+let hero = { x: 34, jump: 0, vy: 0, state: 'walk', timer: 0 };
+let monster = null, queue = [], particles = [], texts = [], props = [], coins = [], bubble = null;
+let nextEvent = 3, shake = 0, flash = 0, calm = false, muted = false, onSound = () => {};
+
+const hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+function rect(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
+function sprite(rows, pal, x, y, flip, tint) {
+  rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const col = pal[row[flip ? row.length - 1 - i : i]]; if (col) rect(x + i, y + j, 1, 1, tint || col); } });
+}
+function say(msg, secs = 1.6) { bubble = { msg, life: secs }; }
+function floatText(msg, x, y, color, size = 8) { texts.push({ msg, x, y, color, size, life: 1.2 }); }
+function burst(x, y, colors, n = 24) {
+  for (let i = 0; i < n; i++) particles.push({ x, y, vx: (Math.random() - .5) * 90, vy: -Math.random() * 70, life: .4 + Math.random() * .6, c: pick(colors), grav: 160 });
+}
+
+/* cosmetic: a new random land */
+function travel() {
+  const others = BIOMES.filter(b => b !== biome);
+  biome = pick(others);
+  monster = null; queue = []; particles = []; texts = []; coins = [];
+  hero.state = 'walk'; hero.x = 34;
+  say(pick(['Onward!', 'New land!', 'Hmm...', 'Stay sharp.']));
+  return biome.name;
+}
+
+/* events from the puzzle */
+function attack(info = {}) {
+  const pool = info.boss ? ['dragon', 'golem'] : ['slime', 'bat', 'skeleton', 'ghost', 'imp', 'golem'];
+  queue.push({ type: info.boss && Math.random() < .5 ? 'dragon' : pick(pool), boss: !!info.boss, dmg: info.damage || 0, big: !!info.big, streak: info.streak || 1, win: true });
+}
+function hurt() { queue.push({ type: pick(['slime', 'bat', 'skeleton', 'ghost', 'imp']), win: false }); }
+function cheer() { queue.push({ cheer: true }); }
+function fall() { queue = []; monster = null; hero.state = 'down'; say('Oof...', 4); }
+function coin() { coins.push({ x: W + 4 }); }
+function poke() { say(pick(['Hey!', 'Which number?', 'I trust you!', 'Onward!', '♪', 'My boots ache.']), 1.4); if (!hero.jump) hero.vy = 70; }
+
+function startNext() {
+  if (monster || !queue.length || hero.state === 'down') return;
+  const e = queue.shift();
+  if (e.cheer) { hero.state = 'cheer'; hero.timer = 1.6; say(pick(['Victory!', 'Hooray!', 'We did it!'])); return; }
+  const m = MONSTERS[e.type];
+  monster = { ...e, x: W + 4, y: GROUND - m.rows.length - (m.fly ? 8 : 0), dead: 0 };
+  hero.state = 'run';
+  say(e.boss ? 'A BEAST!' : pick(['!', 'Foe!', 'Have at you!']), .8);
+}
+
+function idleEvent() {
+  const roll = rnd(7);
+  if (hearts <= 1 && roll < 3) say(pick(['Careful...', 'One heart left!', '*gulp*']));
+  else if (roll === 0) say('♪ ♫');
+  else if (roll === 1) { hero.state = 'look'; hero.timer = 1.4; say('?'); }
+  else if (roll === 2) { coin(); }
+  else if (roll === 3) { hero.state = 'trip'; hero.timer = .7; say('Whoa!'); }
+  else if (roll === 4) { hero.vy = 80; say('Hup!'); }
+  else if (roll === 5) say(biome.weather === 'snow' ? 'Brrr!' : biome.weather === 'ember' ? 'So hot...' : biome.weather === 'fog' ? 'Spooky...' : 'Nice view.');
+  else say(pick(['Think it through.', 'You got this.', '...', 'Any time now.']));
+}
+
+function update(dt) {
+  t += dt;
+  const fast = queue.length > 2 ? 1.8 : 1;
+  let speed = hero.state === 'walk' ? 18 : hero.state === 'run' ? 8 : 0;
+  dist += speed * dt;
+  if (hero.vy || hero.jump) { hero.jump += hero.vy * dt; hero.vy -= 300 * dt; if (hero.jump <= 0) hero.jump = hero.vy = 0; }
+  if (hero.timer > 0 && (hero.timer -= dt) <= 0) hero.state = 'walk';
+  if (hero.state === 'cheer' && !hero.jump && Math.random() < dt * 5) hero.vy = 75;
+  startNext();
+
+  if (monster) {
+    if (monster.dead) { if ((monster.dead -= dt * fast) <= 0) { monster = null; if (hero.state !== 'down') hero.state = 'walk'; } }
+    else {
+      monster.x -= (monster.boss ? 90 : 120) * dt * fast;
+      if (monster.win && monster.x <= hero.x + 24 && hero.state === 'run') { hero.state = 'attack'; hero.timer = .35; onSound('slash'); }
+      if (monster.x <= hero.x + 14) {
+        const mx = monster.x + 6, my = monster.y + 4;
+        if (monster.win) {
+          monster.dead = .45;
+          burst(mx, my, Object.values(MONSTERS[monster.type].pal), monster.boss || monster.big ? 60 : 26);
+          if (monster.dmg) floatText(monster.dmg.toLocaleString(), mx, my - 6, monster.big ? '#ff5ad0' : '#ffe35a', monster.big ? 12 : 9);
+          if (monster.streak >= 3) floatText(`${monster.streak} COMBO!`, W / 2, 8, '#5af0ff', 9);
+          shake = monster.big || monster.boss ? .35 : .15;
+          onSound('boom');
+          if (monster.streak >= 5) say('UNSTOPPABLE!'); else if (monster.big) say('CRITICAL!'); else if (Math.random() < .5) say(pick(['Ha!', 'Got him!', 'Next!', 'Too easy.']), .9);
+        } else {
+          monster.dead = .7; hero.state = 'hurt'; hero.timer = .8; shake = .4; flash = .35;
+          burst(hero.x + 6, GROUND - 8, ['#ff5a6a', '#ffffff'], 14);
+          floatText('-1 ♥', hero.x + 6, GROUND - 18, '#ff5a6a', 10);
+          say(hearts <= 1 ? 'I can\'t take more!' : pick(['Ouch!', 'Hey!', 'Argh!', 'Wrong one!']));
+          onSound('hurt');
+        }
+      }
+    }
+  } else if ((nextEvent -= dt) <= 0 && hero.state === 'walk') { idleEvent(); nextEvent = 3 + Math.random() * 4; }
+
+  for (const c of coins) {
+    c.x -= speed * dt;
+    if (c.x < hero.x + 10 && !c.got) { c.got = true; floatText('✦', hero.x + 8, GROUND - 16, '#ffe35a'); say('Shiny!', .9); onSound('coin'); }
+  }
+  coins = coins.filter(c => !c.got);
+  particles.forEach(p => { p.vy += p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
+  particles = particles.filter(p => p.life > 0);
+  texts.forEach(x => { x.y -= 12 * dt; x.life -= dt; });
+  texts = texts.filter(x => x.life > 0);
+  if (bubble && (bubble.life -= dt) <= 0) bubble = null;
+  shake = Math.max(0, shake - dt); flash = Math.max(0, flash - dt);
+}
+
+function layer(speed, spacing, draw) {
+  const off = dist * speed, first = Math.floor(off / spacing) - 1;
+  for (let i = first; i < first + Math.ceil(W / spacing) + 3; i++) draw(i * spacing - off, i);
+}
+function prop(x, i) {
+  const h = 10 + Math.floor(hash(i + 7) * 10), y = GROUND;
+  if (hash(i) < .3) return;
+  if (biome.prop === 'tree') { rect(x + 3, y - h, 3, h, '#4a2c34'); rect(x - 2, y - h - 8, 13, 9, biome.ground); rect(x, y - h - 11, 9, 4, biome.ground); }
+  else if (biome.prop === 'pine') { rect(x + 3, y - 4, 2, 4, '#3a2c44'); for (let k = 0; k < 4; k++) rect(x - 2 + k * 1.5, y - 7 - k * 4, 12 - k * 3, 4, k % 2 ? '#2c7068' : '#215a60'); rect(x + 3, y - 20, 2, 2, '#fff'); }
+  else if (biome.prop === 'cactus') { rect(x + 4, y - h, 3, h, '#2f8a5a'); rect(x, y - h + 4, 3, 2, '#2f8a5a'); rect(x, y - h + 1, 2, 4, '#2f8a5a'); rect(x + 7, y - h + 7, 3, 2, '#2f8a5a'); rect(x + 9, y - h + 3, 2, 5, '#2f8a5a'); }
+  else if (biome.prop === 'crystal') { const c = hash(i + 3) < .5 ? '#5af0ff' : '#ff6ad8'; rect(x + 3, y - h, 3, h, c); rect(x, y - h / 2, 3, h / 2, c); rect(x + 4, y - h, 1, h, '#fff'); }
+  else if (biome.prop === 'grave') { rect(x + 1, y - 9, 8, 9, '#8a93a8'); rect(x + 2, y - 11, 6, 2, '#8a93a8'); rect(x + 4, y - 8, 2, 6, '#4a5268'); rect(x + 2, y - 6, 6, 2, '#4a5268'); }
+  else { for (let k = 0; k < h; k += 3) rect(x + k / 4, y - h + h - k - 3, 9 - k / 2, 3, '#14060c'); rect(x + 3, y - 3, 3, 1, '#ff8a3a'); }
+}
+
+function draw() {
+  g.save();
+  if (shake && !calm) g.translate(rnd(3) - 1, rnd(3) - 1);
+  const sky = g.createLinearGradient(0, 0, 0, GROUND);
+  sky.addColorStop(0, biome.sky[0]); sky.addColorStop(1, biome.sky[1]);
+  g.fillStyle = sky; g.fillRect(-2, -2, W + 4, H + 4);
+  for (let i = 0; i < 24; i++) if (Math.sin(t * 2 + i) > -.6) rect(hash(i) * W, hash(i + 50) * 22, 1, 1, '#fff8');
+  rect(116, 6, 9, 9, '#ffe9b0'); rect(115, 7, 11, 7, '#ffe9b0');
+  layer(.15, 46, (x, i) => { const h = 12 + hash(i) * 14; for (let k = 0; k < h; k += 2) rect(x + k, GROUND - k - 2, Math.max(2, (h - k) * 2), 2, biome.far); });
+  layer(.4, 30, (x, i) => { const h = 7 + hash(i + 9) * 10; rect(x, GROUND - h, 31, h, biome.mid); rect(x + 5, GROUND - h - 3, 20, 3, biome.mid); });
+  layer(.75, 38, prop);
+  rect(-2, GROUND, W + 4, 3, biome.ground); rect(-2, GROUND + 3, W + 4, H - GROUND, biome.dirt);
+  layer(1, 11, (x, i) => { rect(x, GROUND + 5 + hash(i) * 7, 2, 1, '#ffffff30'); if (hash(i + 2) > .7) rect(x, GROUND - 1, 1, 1, biome.ground); });
+  for (const c of coins) { const w = Math.abs(Math.sin(t * 6)) * 4 + 1; rect(c.x - w / 2, GROUND - 7, Math.ceil(w), 5, '#ffd23a'); }
+
+  // hero
+  const o = OUTFITS[outfit], pal = { h: o.h, s: '#f4c49a', k: '#1b1330', t: o.t, c: o.c, b: '#5a3a2a', p: '#4a4a7a', d: '#2a1c20' };
+  const moving = hero.state === 'walk' || hero.state === 'run';
+  const frame = moving ? Math.floor(t * (hero.state === 'run' ? 12 : 7)) % 4 : 1;
+  const hx = hero.x + (hero.state === 'attack' ? 5 : hero.state === 'hurt' ? -5 : hero.state === 'trip' ? 3 : 0);
+  const hy = GROUND - 13 - hero.jump + (moving && frame % 2 ? -1 : 0) + (hero.state === 'trip' ? 2 : 0);
+  rect(hx + 2, GROUND, 9, 1, '#0006');
+  if (hero.state === 'down') { rect(hx - 2, GROUND - 4, 12, 4, o.t); rect(hx + 10, GROUND - 5, 5, 5, '#f4c49a'); rect(hx - 6, GROUND - 3, 4, 3, '#4a4a7a'); }
+  else {
+    const tint = hero.state === 'hurt' && Math.floor(t * 14) % 2 ? '#fff' : null;
+    sprite(HERO_TOP, pal, hx, hy, hero.state === 'look' && Math.floor(t * 3) % 2, tint);
+    sprite(LEGS[frame], pal, hx, hy + 10, false, tint);
+    if (hero.state === 'attack') { rect(hx + 10, hy + 7, 10, 2, '#e8f4ff'); rect(hx + 17, hy + 1, 2, 6, '#fff8'); rect(hx + 19, hy + 3, 2, 9, '#fff8'); }
+    else if (hero.state === 'cheer') { rect(hx + 10, hy - 3, 2, 9, '#e8f4ff'); rect(hx + 9, hy + 5, 4, 1, '#ffd23a'); }
+    else { rect(hx + 10, hy + 2, 1, 6, '#e8f4ff'); rect(hx + 9, hy + 8, 3, 1, '#ffd23a'); }
+    if (hearts <= 1 && moving) rect(hx + 2, hy + 2 + (t * 8) % 4, 1, 2, '#7ad8ff');
+  }
+  if (monster && !(monster.dead && monster.win)) {
+    const m = MONSTERS[monster.type];
+    const bob = m.fly ? Math.sin(t * 7) * 2 : monster.type === 'slime' ? Math.abs(Math.sin(t * 9)) * -3 : 0;
+    sprite(m.rows, m.pal, monster.x, monster.y + bob);
+  }
+  for (const p of particles) rect(p.x, p.y, 2, 2, p.c);
+  for (let i = 0; i < 14; i++) {
+    const w = biome.weather, x = ((hash(i) * W - dist * (w === 'sand' ? 4 : .6) - (w === 'sand' ? t * 40 : 0)) % W + W) % W;
+    if (w === 'snow') rect(x + Math.sin(t + i) * 3, (hash(i + 20) * GROUND + t * 12) % GROUND, 1, 1, '#fff');
+    else if (w === 'ember') rect(x, GROUND - (hash(i + 20) * GROUND + t * 10) % GROUND, 1, 1, '#ff9a3a');
+    else if (w === 'firefly') rect(x + Math.sin(t * 1.4 + i) * 5, 16 + hash(i + 20) * 26 + Math.cos(t + i) * 4, 1, 1, Math.sin(t * 3 + i) > 0 ? '#e8ff7a' : '#e8ff7a40');
+    else if (w === 'sand') rect(x, 20 + hash(i + 20) * 24, 3, 1, '#ffe0a060');
+    else rect(x, 32 + hash(i + 20) * 12, 22, 2, '#cfe0ff14');
+  }
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const x of texts) { g.font = `bold ${x.size}px monospace`; g.fillStyle = '#000'; g.fillText(x.msg, x.x + 1, x.y + 1); g.fillStyle = x.color; g.fillText(x.msg, x.x, x.y); }
+  if (bubble) {
+    g.font = 'bold 7px monospace';
+    const w = Math.ceil(g.measureText(bubble.msg).width) + 7, x = Math.max(2, Math.min(W - w - 2, hero.x + 6 - w / 2)), y = GROUND - 30 - hero.jump / 2;
+    rect(x, y, w, 11, '#fff'); rect(hero.x + 6, y + 11, 2, 2, '#fff');
+    g.fillStyle = '#1b1330'; g.fillText(bubble.msg, x + w / 2, y + 6);
+  }
+  g.font = 'bold 6px monospace'; g.fillStyle = '#ffffffb0'; g.fillText(biome.name.toUpperCase(), W / 2, H - 3);
+  if (flash && !calm) { g.fillStyle = `rgba(255,40,70,${flash})`; g.fillRect(-2, -2, W + 4, H + 4); }
+  g.restore();
+}
+
+let last = 0;
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (canvas.isConnected) { update(dt); draw(); }
+  requestAnimationFrame(loop);
+}
+canvas.addEventListener('click', poke);
+requestAnimationFrame(loop);
+
+root.Scene = {
+  canvas, OUTFITS, travel, attack, hurt, cheer, fall, coin, say,
+  set(o) { if (o.outfit && OUTFITS[o.outfit]) outfit = o.outfit; if (o.hearts != null) hearts = o.hearts; if (o.calm != null) calm = o.calm; },
+  revive() { hero.state = 'walk'; },
+  onSound(fn) { onSound = fn; },
+  get land() { return biome.name; },
+};
 })(this);
 
 /* Ninefold UI */
@@ -423,17 +768,43 @@ if (typeof module !== 'undefined') module.exports = api; else root.NF = api;
 'use strict';
 const KEY = 'ninefold-save-v1';
 const app = document.getElementById('app');
-let run = null, notes = {}, ui = {}, sound = true;
+let run = null, notes = {}, ui = {}, sound = true, music = true, crt = true, busy = false;
+const PROFILE_KEY = 'ninefold-profile-v1';
+let profile = { kills: 0, bosses: 0, wins: 0, flawless: 0, bestCombo: 0, bestHit: 0, hiScore: 0, rounds: 0, trophies: [], outfit: 'ranger' };
+try { Object.assign(profile, JSON.parse(localStorage.getItem(PROFILE_KEY)) || {}); } catch {}
+
+const TROPHIES = {
+  first:    { name: 'First Blood', text: 'Defeat your first monster', goal: 1, stat: 'kills' },
+  hunter:   { name: 'Monster Hunter', text: 'Defeat 100 monsters', goal: 100, stat: 'kills' },
+  combo:    { name: 'Combo Master', text: 'Reach a 6 streak', goal: 6, stat: 'bestCombo' },
+  smash:    { name: 'Heavy Hitter', text: 'Score 500 in one hit', goal: 500, stat: 'bestHit' },
+  flawless: { name: 'Untouchable', text: 'Clear a round with no mistakes', goal: 1, stat: 'flawless' },
+  boss:     { name: 'Boss Slayer', text: 'Beat a boss', goal: 1, stat: 'bosses' },
+  champion: { name: 'Champion', text: 'Win a full run', goal: 1, stat: 'wins' },
+};
+function checkTrophies() {
+  for (const [id, t] of Object.entries(TROPHIES)) {
+    if (profile.trophies.includes(id) || profile[t.stat] < t.goal) continue;
+    profile.trophies.push(id);
+    const skin = Object.values(Scene.OUTFITS).find(o => o.need === id);
+    toast(`★ TROPHY: ${t.name}${skin ? ` · ${skin.name} outfit unlocked` : ''}`);
+    Scene.coin(); tone([784, 988, 1175, 1568], 'square');
+  }
+}
 
 const resetUi = () => { ui = { card: null, cell: null, discarding: null, flash: null, wrong: null, last: null }; };
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ run, notes, sound })); } catch {} };
+const save = () => { try {
+  localStorage.setItem(KEY, JSON.stringify({ run, notes, sound, music, crt }));
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+} catch {} };
 
 let toastTimer;
 function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  t.classList.toggle('gold', msg.startsWith('★'));
 }
 
 let audio;
@@ -450,6 +821,27 @@ function tone(freqs, type = 'triangle') {
   } catch {}
 }
 
+Scene.onSound(k => tone({ slash: [900, 500], boom: [160, 110, 80], hurt: [200, 140, 90], coin: [988, 1319] }[k], k === 'coin' ? 'square' : 'sawtooth'));
+
+// background chiptune: an original 32-step loop
+const LEAD = [69,0,72,76,0,74,72,0, 67,0,71,74,0,72,71,0, 65,0,69,72,0,76,74,72, 71,0,74,0,68,71,74,76];
+const BASS = [45,45,43,43,41,41,40,40];
+let step = 0;
+function note(midi, type, vol, len) {
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = type; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+}
+setInterval(() => {
+  if (!music || !audio || document.hidden) return;
+  if (LEAD[step]) note(LEAD[step], 'square', 0.022, 0.16);
+  if (step % 2 === 0) note(BASS[step >> 2] + (step % 4 ? 12 : 0), 'triangle', 0.06, 0.18);
+  step = (step + 1) % LEAD.length;
+}, 160);
+const wake = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch {} };
+document.addEventListener('pointerdown', wake);
+
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const btn = (act, label, cls = '', extra = '') => `<button class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
 const cardFace = c => c.edition === 'wild' ? '★<small>wild</small>' : `${c.digit}${c.edition ? `<small>${NF.EDITIONS[c.edition].name}</small>` : ''}`;
@@ -465,18 +857,64 @@ const HELP = `<div class="panel"><h3>How to play</h3>
 <p>Consecutive correct cards build a streak (more mult). Completing a row, column or box pays a big bonus.</p>
 <p>Stuck with a bad hand? Discard. Every puzzle can be solved without guessing.</p></div>`;
 
+const live = () => run && !['won', 'lost'].includes(run.phase);
+const logo = () => `<div class="logo">${Pixel.text('NINEFOLD', 7, ['#fff6b0', '#ffd23a', '#ff8a3a', '#ff4fa0'], '#5a1a8a')}<div>${Pixel.text('QUEST', 5, ['#c8fbff', '#5af0ff', '#4a8aff'], '#2a1a6a')}</div></div>`;
+const heading = (str, colors = ['#fff6b0', '#ffd23a', '#ff8a3a']) => `<div class="center">${Pixel.text(str, 4, colors, '#5a1a8a')}</div>`;
+
 function title() {
-  return `<h1>NINEFOLD</h1><p class="center dim">A roguelike sudoku of cards, streaks and relics</p>
-  ${run && !['won', 'lost'].includes(run.phase) ? btn('continue', `Continue run · Ante ${run.ante}`, 'primary') : ''}
-  ${btn('new', 'New run', run && !['won', 'lost'].includes(run.phase) ? '' : 'primary')}
-  ${btn('sound', `Sound: ${sound ? 'on' : 'off'}`)}
-  ${HELP}`;
+  return `<p class="hi">HI-SCORE ${String(profile.hiScore).padStart(7, '0')}</p>
+  ${logo()}<div data-scene></div>
+  <p class="blink">- PRESS START -</p>
+  <nav class="menu">
+  ${live() ? btn('continue', `▶ Continue · Ante ${run.ante}`, 'primary') : ''}
+  ${btn('new', live() ? 'New game' : '▶ Start game', live() ? '' : 'primary')}
+  <div class="row">${btn('go', '★ Trophies', 'grow', 'data-id="trophies"')}${btn('go', '? How to play', 'grow', 'data-id="help"')}</div>
+  ${btn('go', '⚙ Options', '', 'data-id="options"')}</nav>
+  <p class="dim center">A sudoku adventure of cards, combos and monsters</p>`;
+}
+
+function help() {
+  return `${heading('HOW TO PLAY')}${HELP}
+  <div class="panel"><p>Every correct number sends your adventurer to slay a monster. A wrong one lets the monster hit him.</p>
+  <p>Clear a round to open a treasure chest, then shop. Trophies unlock new outfits.</p></div>${btn('menu', 'Back', 'primary')}`;
+}
+
+function options() {
+  const opt = (act, label, on) => btn(act, `<span>${label}</span><b>${on ? 'ON' : 'OFF'}</b>`, 'row');
+  return `${heading('OPTIONS')}<nav class="menu">${opt('sound', 'Sound effects', sound)}${opt('music', 'Music', music)}${opt('crt', 'CRT screen effect', crt)}</nav>${btn('menu', 'Back', 'primary')}`;
+}
+
+function trophies() {
+  return `${heading('TROPHIES')}<div data-scene></div>
+  <div class="chiprow outfits">${Object.entries(Scene.OUTFITS).map(([id, o]) => {
+    const locked = o.need && !profile.trophies.includes(o.need);
+    return btn('outfit', locked ? `🔒 ${o.name}` : o.name, profile.outfit === id ? 'on' : '', `data-id="${id}" ${locked ? 'disabled' : ''}`);
+  }).join('')}</div>
+  ${Object.entries(TROPHIES).map(([id, t]) => {
+    const got = profile.trophies.includes(id), skin = Object.values(Scene.OUTFITS).find(o => o.need === id);
+    return `<div class="panel trophy ${got ? 'got' : ''}"><span class="star">${got ? '★' : '☆'}</span><div class="grow"><b>${t.name}</b><p class="dim">${t.text}${skin ? ` · unlocks ${skin.name}` : ''}</p></div><span class="dim">${Math.min(profile[t.stat], t.goal)}/${t.goal}</span></div>`;
+  }).join('')}${btn('menu', 'Back', 'primary')}`;
+}
+
+function chest() {
+  const c = run.chest;
+  return `${heading(c.boss ? 'BOSS DOWN!' : 'CLEARED!')}<div data-scene></div>
+  <div class="chestbox"><div class="chest">${'<i></i>'.repeat(3)}</div></div>
+  <p class="center">${c.flawless ? '<b class="price">FLAWLESS! Bonus gold.</b><br>' : ''}Choose one treasure</p>
+  ${c.options.map((o, i) => {
+    const d = o.kind === 'money' ? { name: `$${o.amount} gold`, text: 'Spend it at the stall' }
+      : o.kind === 'relic' ? NF.RELICS[o.id] : o.kind === 'tonic' ? NF.TONICS[o.id]
+      : { name: `${NF.EDITIONS[o.card.edition].name} ${o.card.edition === 'wild' ? 'card' : o.card.digit}`, text: NF.EDITIONS[o.card.edition].text };
+    const icon = { money: '💰', relic: '🏺', tonic: '🧪', card: '🃏' }[o.kind];
+    return btn('claim', `<span class="icon">${icon}</span><span class="grow"><b>${d.name}</b><span class="dim">${d.text}</span></span>`, 'item loot', `data-id="${i}" style="animation-delay:${0.15 * i}s"`);
+  }).join('')}`;
 }
 
 function ready() {
   const b = NF.BLINDS[run.blind], boss = run.blind === 2 ? NF.BOSSES[run.bossId] : null;
   const next = NF.BOSSES[run.bossId];
   return `<div class="row"><span class="dim">Ante ${run.ante} of ${NF.ANTES}</span><span class="price">$${run.money}</span></div>
+  ${heading(boss ? 'BOSS FIGHT' : 'GET READY', boss ? ['#ffb0c0', '#ff4f6a'] : undefined)}<div data-scene></div>
   <div class="panel center"><h2 class="${boss ? 'boss' : ''}">${boss ? boss.name : b.name}</h2>
   ${boss ? `<p class="boss">${boss.text}</p>` : ''}
   <p>Score <b class="num">${NF.targetFor(run.ante, run.blind).toLocaleString()}</b> · Reward $${b.reward}</p></div>
@@ -507,6 +945,7 @@ function play() {
     <div class="row"><span class="num" style="font-size:22px">${r.score.toLocaleString()} <span class="dim">/ ${r.target.toLocaleString()}</span></span><span aria-label="${r.hearts} hearts" style="color:var(--mult)">${'♥'.repeat(r.hearts)}${'♡'.repeat(Math.max(0, r.maxHearts - r.hearts))}</span></div>
     <div class="bar"><i style="width:${Math.min(100, 100 * r.score / r.target)}%"></i></div>
     ${boss ? `<p class="boss" style="font-size:13px">${boss.text}</p>` : ''}</div>
+  <div data-scene></div>
   <div class="calc">${last}</div>
   ${board()}
   <div class="hand">${hand.map(c => btn('card', cardFace(c), `card ${c.edition || ''} ${ui.card === c.id || (ui.discarding && ui.discarding.includes(c.id)) ? 'sel' : ''}`, `data-id="${c.id}"`)).join('')}</div>
@@ -534,12 +973,12 @@ function shop() {
   }).join('')}
   ${btn('reroll', `Reroll · $${run.shop.rerollCost}`, '', run.money < run.shop.rerollCost ? 'disabled' : '')}
   <p class="dim">Your relics (${run.relics.length}/${NF.MAX_RELICS}) · tonics ${run.tonics.length}/${NF.MAX_TONICS}</p>${relicRow(true)}
-  ${btn('next', 'Next round', 'primary')}`;
+  ${btn('next', 'Next round', 'primary')}${btn('menu', 'Menu')}`;
 }
 
 function end() {
   const won = run.phase === 'won';
-  return `<h1 style="font-size:36px">${won ? 'YOU WIN' : 'RUN OVER'}</h1>
+  return `${heading(won ? 'YOU WIN!' : 'GAME OVER', won ? undefined : ['#ffb0c0', '#ff4f6a'])}<div data-scene></div>
   <p class="center">${won ? 'All six antes cleared.' : `You reached ante ${run.ante} with ${run.round.score.toLocaleString()} of ${run.round.target.toLocaleString()}.`}</p>
   <p class="center dim">Best single placement: ${run.best.toLocaleString()} · seed ${run.seed}</p>
   ${btn('new', 'New run', 'primary')}${btn('menu', 'Menu')}`;
@@ -547,39 +986,64 @@ function end() {
 
 let screen = 'title';
 function render() {
-  app.innerHTML = screen === 'title' ? title() : { ready, play, shop, won: end, lost: end }[run.phase]();
+  const views = { title, help, options, trophies };
+  app.innerHTML = screen !== 'game' ? views[screen]() : { ready, play, chest, shop, won: end, lost: end }[run.phase]();
+  const slot = app.querySelector('[data-scene]');
+  if (slot) slot.replaceWith(Scene.canvas);
+  Scene.set({ outfit: profile.outfit, hearts: screen === 'game' && run.round ? run.round.hearts : 3 });
+  document.body.classList.toggle('crt', crt);
+  app.classList.toggle('playing', screen === 'game' && run.phase === 'play');
   ui.flash = ui.wrong = null;
 }
 
 function placeOn(i) {
+  const r = run.round, boss = !!r.boss;
   const res = NF.play(run, ui.card, i);
   if (!res) return;
   delete notes[i];
   ui.card = null;
+  Scene.set({ hearts: r.hearts });
   if (res.ok) {
     ui.flash = i; ui.cell = i; ui.last = res;
-    tone(res.units.length ? [523, 659, 784, 1047] : [440 + 40 * run.round.streak, 660 + 40 * run.round.streak]);
-    // a placed digit can no longer be a pencil mark anywhere it sees
-    for (const p of NF.PEERS[i]) if (notes[p]) notes[p] = notes[p].filter(d => d !== run.round.grid[i]);
+    tone(res.units.length ? [523, 659, 784, 1047] : [440 + 40 * r.streak, 660 + 40 * r.streak], 'square');
+    Scene.attack({ damage: res.total, boss, big: res.units.length > 0 || res.total >= 500, streak: r.streak });
+    profile.kills++;
+    profile.bestCombo = Math.max(profile.bestCombo, r.streak);
+    profile.bestHit = Math.max(profile.bestHit, res.total);
+    profile.hiScore = Math.max(profile.hiScore, r.score);
+    for (const p of NF.PEERS[i]) if (notes[p]) notes[p] = notes[p].filter(d => d !== r.grid[i]);
     if (res.shattered) toast('The glass card shattered.');
     else if (res.units.length) toast(`Completed ${res.units.join(' + ')}!`);
   } else {
     ui.wrong = i; ui.last = null;
-    tone([180, 130], 'sawtooth');
+    Scene.hurt();
     toast('Not there. You lose a heart and the card.');
   }
+  if (run.phase === 'chest' || run.phase === 'won') {
+    profile.rounds++;
+    if (!r.mistakes) profile.flawless++;
+    if (boss) profile.bosses++;
+    if (run.phase === 'won') profile.wins++;
+    Scene.cheer();
+  } else if (run.phase === 'lost') Scene.fall();
+  checkTrophies();
 }
 
 const actions = {
   new() {
     const live = screen === 'title' && run && !['won', 'lost'].includes(run.phase);
     if (live && !ui.confirmNew) { ui.confirmNew = true; toast('Tap New run again to abandon your current run.'); return; }
-    run = NF.newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0); notes = {}; resetUi(); screen = 'game';
+    run = NF.newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0); notes = {}; resetUi(); screen = 'game'; Scene.revive();
   },
   continue() { screen = 'game'; },
   menu() { screen = 'title'; resetUi(); },
+  go(id) { screen = id; },
   sound() { sound = !sound; },
-  start() { NF.startRound(run); notes = {}; resetUi(); },
+  music() { music = !music; },
+  crt() { crt = !crt; },
+  outfit(id) { profile.outfit = id; Scene.set({ outfit: id }); Scene.say('Looking good!'); },
+  claim(i) { if (NF.claim(run, +i)) { tone([659, 880, 1319], 'square'); Scene.coin(); } },
+  start() { NF.startRound(run); notes = {}; resetUi(); Scene.revive(); Scene.travel(); },
   card(id) {
     id = +id;
     if (ui.discarding) { const d = ui.discarding; d.includes(id) ? d.splice(d.indexOf(id), 1) : d.push(id); return; }
@@ -617,25 +1081,35 @@ const actions = {
 
 app.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
-  if (!el || el.disabled) return;
-  const before = run && run.phase;
+  if (!el || el.disabled || busy) return;
+  const before = run && run.phase, was = screen;
   actions[el.dataset.act](el.dataset.id);
-  save(); render();
-  if (run && run.phase !== before) {
-    window.scrollTo(0, 0);
-    if (run.phase === 'shop' || run.phase === 'won') tone([523, 659, 784, 1047, 1319]);
+  save();
+  if (before === 'play' && run.phase !== 'play' && screen === 'game') {
+    // let the last fight play out before moving on
+    busy = true;
+    const next = run.phase; run.phase = 'play'; render(); run.phase = next;
+    app.classList.add('frozen');
+    setTimeout(() => {
+      busy = false; app.classList.remove('frozen'); render(); window.scrollTo(0, 0);
+      tone(next === 'lost' ? [330, 262, 196, 131] : [523, 659, 784, 1047, 1319], 'square');
+    }, 2000);
+    return;
   }
+  render();
+  if (screen !== was || (run && run.phase !== before)) window.scrollTo(0, 0);
 });
 
 // keyboard: 1-9 picks a card of that digit
 document.addEventListener('keydown', e => {
-  if (screen === 'title' || !run || run.phase !== 'play') return;
+  if (screen !== 'game' || busy || !run || run.phase !== 'play') return;
   const c = run.round.hand.find(x => String(x.digit) === e.key && x.edition !== 'wild');
   if (c) { ui.card = c.id; render(); }
 });
 
 const saved = load();
-if (saved && saved.run) { run = saved.run; notes = saved.notes || {}; sound = saved.sound !== false; }
+if (saved) { run = saved.run; notes = saved.notes || {}; sound = saved.sound !== false; music = saved.music !== false; crt = saved.crt !== false; }
+Scene.set({ calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
 resetUi(); render();
 })();
 

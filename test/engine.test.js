@@ -44,3 +44,17 @@ test('relics change the score', () => {
   run.relics.push('abacus');
   assert.ok(NF.scoreFor(run, card, 0, 4, []).total > before);
 });
+
+test('clearing a round opens a chest, then the shop', () => {
+  const run = NF.newRun(5); NF.startRound(run);
+  run.round.target = 1;
+  const card = run.round.hand.find(c => fits(run, c) >= 0);
+  NF.play(run, card.id, fits(run, card));
+  assert.strictEqual(run.phase, 'chest');
+  assert.strictEqual(run.chest.options.length, 3);
+  assert.strictEqual(NF.buy(run, 0), false);
+  const money = run.money;
+  assert.ok(NF.claim(run, 0));
+  assert.ok(run.money > money);
+  assert.strictEqual(run.phase, 'shop');
+});

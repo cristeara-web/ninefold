@@ -18,8 +18,24 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true); // saved runs
         s.setTextZoom(100);
+        s.setMediaPlaybackRequiresUserGesture(false);
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    // stop the music and animation when the app is in the background
+    @Override
+    protected void onPause() {
+        web.onPause();
+        web.pauseTimers();
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        web.onResume();
+        web.resumeTimers();
     }
 
     @Override

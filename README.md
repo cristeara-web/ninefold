@@ -1,4 +1,4 @@
-# Ninefold
+# Ninefold Quest
 
 A roguelike sudoku: play digit cards from your hand onto the board, score **chips × mult**, beat rising targets, and collect relics that bend the rules.
 
@@ -13,6 +13,7 @@ Open `index.html` in any modern browser. No server or dependencies.
 - Streaks and completed rows, columns and boxes raise your score.
 - A run is 6 antes of 3 rounds; the third is a boss with a special rule.
 - Between rounds, buy relics (permanent effects), tonics (one-use) and special cards.
+- Each correct number sends your adventurer to defeat a monster. Cleared rounds open treasure chests, and trophies unlock outfits.
 
 Every puzzle is solvable with singles only, so you never have to guess.
 

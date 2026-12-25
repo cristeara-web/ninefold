@@ -3,17 +3,43 @@
 'use strict';
 const KEY = 'ninefold-save-v1';
 const app = document.getElementById('app');
-let run = null, notes = {}, ui = {}, sound = true;
+let run = null, notes = {}, ui = {}, sound = true, music = true, crt = true, busy = false;
+const PROFILE_KEY = 'ninefold-profile-v1';
+let profile = { kills: 0, bosses: 0, wins: 0, flawless: 0, bestCombo: 0, bestHit: 0, hiScore: 0, rounds: 0, trophies: [], outfit: 'ranger' };
+try { Object.assign(profile, JSON.parse(localStorage.getItem(PROFILE_KEY)) || {}); } catch {}
+
+const TROPHIES = {
+  first:    { name: 'First Blood', text: 'Defeat your first monster', goal: 1, stat: 'kills' },
+  hunter:   { name: 'Monster Hunter', text: 'Defeat 100 monsters', goal: 100, stat: 'kills' },
+  combo:    { name: 'Combo Master', text: 'Reach a 6 streak', goal: 6, stat: 'bestCombo' },
+  smash:    { name: 'Heavy Hitter', text: 'Score 500 in one hit', goal: 500, stat: 'bestHit' },
+  flawless: { name: 'Untouchable', text: 'Clear a round with no mistakes', goal: 1, stat: 'flawless' },
+  boss:     { name: 'Boss Slayer', text: 'Beat a boss', goal: 1, stat: 'bosses' },
+  champion: { name: 'Champion', text: 'Win a full run', goal: 1, stat: 'wins' },
+};
+function checkTrophies() {
+  for (const [id, t] of Object.entries(TROPHIES)) {
+    if (profile.trophies.includes(id) || profile[t.stat] < t.goal) continue;
+    profile.trophies.push(id);
+    const skin = Object.values(Scene.OUTFITS).find(o => o.need === id);
+    toast(`★ TROPHY: ${t.name}${skin ? ` · ${skin.name} outfit unlocked` : ''}`);
+    Scene.coin(); tone([784, 988, 1175, 1568], 'square');
+  }
+}
 
 const resetUi = () => { ui = { card: null, cell: null, discarding: null, flash: null, wrong: null, last: null }; };
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ run, notes, sound })); } catch {} };
+const save = () => { try {
+  localStorage.setItem(KEY, JSON.stringify({ run, notes, sound, music, crt }));
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+} catch {} };
 
 let toastTimer;
 function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  t.classList.toggle('gold', msg.startsWith('★'));
 }
 
 let audio;
@@ -30,6 +56,27 @@ function tone(freqs, type = 'triangle') {
   } catch {}
 }
 
+Scene.onSound(k => tone({ slash: [900, 500], boom: [160, 110, 80], hurt: [200, 140, 90], coin: [988, 1319] }[k], k === 'coin' ? 'square' : 'sawtooth'));
+
+// background chiptune: an original 32-step loop
+const LEAD = [69,0,72,76,0,74,72,0, 67,0,71,74,0,72,71,0, 65,0,69,72,0,76,74,72, 71,0,74,0,68,71,74,76];
+const BASS = [45,45,43,43,41,41,40,40];
+let step = 0;
+function note(midi, type, vol, len) {
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = type; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+}
+setInterval(() => {
+  if (!music || !audio || document.hidden) return;
+  if (LEAD[step]) note(LEAD[step], 'square', 0.022, 0.16);
+  if (step % 2 === 0) note(BASS[step >> 2] + (step % 4 ? 12 : 0), 'triangle', 0.06, 0.18);
+  step = (step + 1) % LEAD.length;
+}, 160);
+const wake = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch {} };
+document.addEventListener('pointerdown', wake);
+
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const btn = (act, label, cls = '', extra = '') => `<button class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
 const cardFace = c => c.edition === 'wild' ? '★<small>wild</small>' : `${c.digit}${c.edition ? `<small>${NF.EDITIONS[c.edition].name}</small>` : ''}`;
@@ -45,18 +92,64 @@ const HELP = `<div class="panel"><h3>How to play</h3>
 <p>Consecutive correct cards build a streak (more mult). Completing a row, column or box pays a big bonus.</p>
 <p>Stuck with a bad hand? Discard. Every puzzle can be solved without guessing.</p></div>`;
 
+const live = () => run && !['won', 'lost'].includes(run.phase);
+const logo = () => `<div class="logo">${Pixel.text('NINEFOLD', 7, ['#fff6b0', '#ffd23a', '#ff8a3a', '#ff4fa0'], '#5a1a8a')}<div>${Pixel.text('QUEST', 5, ['#c8fbff', '#5af0ff', '#4a8aff'], '#2a1a6a')}</div></div>`;
+const heading = (str, colors = ['#fff6b0', '#ffd23a', '#ff8a3a']) => `<div class="center">${Pixel.text(str, 4, colors, '#5a1a8a')}</div>`;
+
 function title() {
-  return `<h1>NINEFOLD</h1><p class="center dim">A roguelike sudoku of cards, streaks and relics</p>
-  ${run && !['won', 'lost'].includes(run.phase) ? btn('continue', `Continue run · Ante ${run.ante}`, 'primary') : ''}
-  ${btn('new', 'New run', run && !['won', 'lost'].includes(run.phase) ? '' : 'primary')}
-  ${btn('sound', `Sound: ${sound ? 'on' : 'off'}`)}
-  ${HELP}`;
+  return `<p class="hi">HI-SCORE ${String(profile.hiScore).padStart(7, '0')}</p>
+  ${logo()}<div data-scene></div>
+  <p class="blink">- PRESS START -</p>
+  <nav class="menu">
+  ${live() ? btn('continue', `▶ Continue · Ante ${run.ante}`, 'primary') : ''}
+  ${btn('new', live() ? 'New game' : '▶ Start game', live() ? '' : 'primary')}
+  <div class="row">${btn('go', '★ Trophies', 'grow', 'data-id="trophies"')}${btn('go', '? How to play', 'grow', 'data-id="help"')}</div>
+  ${btn('go', '⚙ Options', '', 'data-id="options"')}</nav>
+  <p class="dim center">A sudoku adventure of cards, combos and monsters</p>`;
+}
+
+function help() {
+  return `${heading('HOW TO PLAY')}${HELP}
+  <div class="panel"><p>Every correct number sends your adventurer to slay a monster. A wrong one lets the monster hit him.</p>
+  <p>Clear a round to open a treasure chest, then shop. Trophies unlock new outfits.</p></div>${btn('menu', 'Back', 'primary')}`;
+}
+
+function options() {
+  const opt = (act, label, on) => btn(act, `<span>${label}</span><b>${on ? 'ON' : 'OFF'}</b>`, 'row');
+  return `${heading('OPTIONS')}<nav class="menu">${opt('sound', 'Sound effects', sound)}${opt('music', 'Music', music)}${opt('crt', 'CRT screen effect', crt)}</nav>${btn('menu', 'Back', 'primary')}`;
+}
+
+function trophies() {
+  return `${heading('TROPHIES')}<div data-scene></div>
+  <div class="chiprow outfits">${Object.entries(Scene.OUTFITS).map(([id, o]) => {
+    const locked = o.need && !profile.trophies.includes(o.need);
+    return btn('outfit', locked ? `🔒 ${o.name}` : o.name, profile.outfit === id ? 'on' : '', `data-id="${id}" ${locked ? 'disabled' : ''}`);
+  }).join('')}</div>
+  ${Object.entries(TROPHIES).map(([id, t]) => {
+    const got = profile.trophies.includes(id), skin = Object.values(Scene.OUTFITS).find(o => o.need === id);
+    return `<div class="panel trophy ${got ? 'got' : ''}"><span class="star">${got ? '★' : '☆'}</span><div class="grow"><b>${t.name}</b><p class="dim">${t.text}${skin ? ` · unlocks ${skin.name}` : ''}</p></div><span class="dim">${Math.min(profile[t.stat], t.goal)}/${t.goal}</span></div>`;
+  }).join('')}${btn('menu', 'Back', 'primary')}`;
+}
+
+function chest() {
+  const c = run.chest;
+  return `${heading(c.boss ? 'BOSS DOWN!' : 'CLEARED!')}<div data-scene></div>
+  <div class="chestbox"><div class="chest">${'<i></i>'.repeat(3)}</div></div>
+  <p class="center">${c.flawless ? '<b class="price">FLAWLESS! Bonus gold.</b><br>' : ''}Choose one treasure</p>
+  ${c.options.map((o, i) => {
+    const d = o.kind === 'money' ? { name: `$${o.amount} gold`, text: 'Spend it at the stall' }
+      : o.kind === 'relic' ? NF.RELICS[o.id] : o.kind === 'tonic' ? NF.TONICS[o.id]
+      : { name: `${NF.EDITIONS[o.card.edition].name} ${o.card.edition === 'wild' ? 'card' : o.card.digit}`, text: NF.EDITIONS[o.card.edition].text };
+    const icon = { money: '💰', relic: '🏺', tonic: '🧪', card: '🃏' }[o.kind];
+    return btn('claim', `<span class="icon">${icon}</span><span class="grow"><b>${d.name}</b><span class="dim">${d.text}</span></span>`, 'item loot', `data-id="${i}" style="animation-delay:${0.15 * i}s"`);
+  }).join('')}`;
 }
 
 function ready() {
   const b = NF.BLINDS[run.blind], boss = run.blind === 2 ? NF.BOSSES[run.bossId] : null;
   const next = NF.BOSSES[run.bossId];
   return `<div class="row"><span class="dim">Ante ${run.ante} of ${NF.ANTES}</span><span class="price">$${run.money}</span></div>
+  ${heading(boss ? 'BOSS FIGHT' : 'GET READY', boss ? ['#ffb0c0', '#ff4f6a'] : undefined)}<div data-scene></div>
   <div class="panel center"><h2 class="${boss ? 'boss' : ''}">${boss ? boss.name : b.name}</h2>
   ${boss ? `<p class="boss">${boss.text}</p>` : ''}
   <p>Score <b class="num">${NF.targetFor(run.ante, run.blind).toLocaleString()}</b> · Reward $${b.reward}</p></div>
@@ -87,6 +180,7 @@ function play() {
     <div class="row"><span class="num" style="font-size:22px">${r.score.toLocaleString()} <span class="dim">/ ${r.target.toLocaleString()}</span></span><span aria-label="${r.hearts} hearts" style="color:var(--mult)">${'♥'.repeat(r.hearts)}${'♡'.repeat(Math.max(0, r.maxHearts - r.hearts))}</span></div>
     <div class="bar"><i style="width:${Math.min(100, 100 * r.score / r.target)}%"></i></div>
     ${boss ? `<p class="boss" style="font-size:13px">${boss.text}</p>` : ''}</div>
+  <div data-scene></div>
   <div class="calc">${last}</div>
   ${board()}
   <div class="hand">${hand.map(c => btn('card', cardFace(c), `card ${c.edition || ''} ${ui.card === c.id || (ui.discarding && ui.discarding.includes(c.id)) ? 'sel' : ''}`, `data-id="${c.id}"`)).join('')}</div>
@@ -114,12 +208,12 @@ function shop() {
   }).join('')}
   ${btn('reroll', `Reroll · $${run.shop.rerollCost}`, '', run.money < run.shop.rerollCost ? 'disabled' : '')}
   <p class="dim">Your relics (${run.relics.length}/${NF.MAX_RELICS}) · tonics ${run.tonics.length}/${NF.MAX_TONICS}</p>${relicRow(true)}
-  ${btn('next', 'Next round', 'primary')}`;
+  ${btn('next', 'Next round', 'primary')}${btn('menu', 'Menu')}`;
 }
 
 function end() {
   const won = run.phase === 'won';
-  return `<h1 style="font-size:36px">${won ? 'YOU WIN' : 'RUN OVER'}</h1>
+  return `${heading(won ? 'YOU WIN!' : 'GAME OVER', won ? undefined : ['#ffb0c0', '#ff4f6a'])}<div data-scene></div>
   <p class="center">${won ? 'All six antes cleared.' : `You reached ante ${run.ante} with ${run.round.score.toLocaleString()} of ${run.round.target.toLocaleString()}.`}</p>
   <p class="center dim">Best single placement: ${run.best.toLocaleString()} · seed ${run.seed}</p>
   ${btn('new', 'New run', 'primary')}${btn('menu', 'Menu')}`;
@@ -127,39 +221,64 @@ function end() {
 
 let screen = 'title';
 function render() {
-  app.innerHTML = screen === 'title' ? title() : { ready, play, shop, won: end, lost: end }[run.phase]();
+  const views = { title, help, options, trophies };
+  app.innerHTML = screen !== 'game' ? views[screen]() : { ready, play, chest, shop, won: end, lost: end }[run.phase]();
+  const slot = app.querySelector('[data-scene]');
+  if (slot) slot.replaceWith(Scene.canvas);
+  Scene.set({ outfit: profile.outfit, hearts: screen === 'game' && run.round ? run.round.hearts : 3 });
+  document.body.classList.toggle('crt', crt);
+  app.classList.toggle('playing', screen === 'game' && run.phase === 'play');
   ui.flash = ui.wrong = null;
 }
 
 function placeOn(i) {
+  const r = run.round, boss = !!r.boss;
   const res = NF.play(run, ui.card, i);
   if (!res) return;
   delete notes[i];
   ui.card = null;
+  Scene.set({ hearts: r.hearts });
   if (res.ok) {
     ui.flash = i; ui.cell = i; ui.last = res;
-    tone(res.units.length ? [523, 659, 784, 1047] : [440 + 40 * run.round.streak, 660 + 40 * run.round.streak]);
-    // a placed digit can no longer be a pencil mark anywhere it sees
-    for (const p of NF.PEERS[i]) if (notes[p]) notes[p] = notes[p].filter(d => d !== run.round.grid[i]);
+    tone(res.units.length ? [523, 659, 784, 1047] : [440 + 40 * r.streak, 660 + 40 * r.streak], 'square');
+    Scene.attack({ damage: res.total, boss, big: res.units.length > 0 || res.total >= 500, streak: r.streak });
+    profile.kills++;
+    profile.bestCombo = Math.max(profile.bestCombo, r.streak);
+    profile.bestHit = Math.max(profile.bestHit, res.total);
+    profile.hiScore = Math.max(profile.hiScore, r.score);
+    for (const p of NF.PEERS[i]) if (notes[p]) notes[p] = notes[p].filter(d => d !== r.grid[i]);
     if (res.shattered) toast('The glass card shattered.');
     else if (res.units.length) toast(`Completed ${res.units.join(' + ')}!`);
   } else {
     ui.wrong = i; ui.last = null;
-    tone([180, 130], 'sawtooth');
+    Scene.hurt();
     toast('Not there. You lose a heart and the card.');
   }
+  if (run.phase === 'chest' || run.phase === 'won') {
+    profile.rounds++;
+    if (!r.mistakes) profile.flawless++;
+    if (boss) profile.bosses++;
+    if (run.phase === 'won') profile.wins++;
+    Scene.cheer();
+  } else if (run.phase === 'lost') Scene.fall();
+  checkTrophies();
 }
 
 const actions = {
   new() {
     const live = screen === 'title' && run && !['won', 'lost'].includes(run.phase);
     if (live && !ui.confirmNew) { ui.confirmNew = true; toast('Tap New run again to abandon your current run.'); return; }
-    run = NF.newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0); notes = {}; resetUi(); screen = 'game';
+    run = NF.newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0); notes = {}; resetUi(); screen = 'game'; Scene.revive();
   },
   continue() { screen = 'game'; },
   menu() { screen = 'title'; resetUi(); },
+  go(id) { screen = id; },
   sound() { sound = !sound; },
-  start() { NF.startRound(run); notes = {}; resetUi(); },
+  music() { music = !music; },
+  crt() { crt = !crt; },
+  outfit(id) { profile.outfit = id; Scene.set({ outfit: id }); Scene.say('Looking good!'); },
+  claim(i) { if (NF.claim(run, +i)) { tone([659, 880, 1319], 'square'); Scene.coin(); } },
+  start() { NF.startRound(run); notes = {}; resetUi(); Scene.revive(); Scene.travel(); },
   card(id) {
     id = +id;
     if (ui.discarding) { const d = ui.discarding; d.includes(id) ? d.splice(d.indexOf(id), 1) : d.push(id); return; }
@@ -197,24 +316,34 @@ const actions = {
 
 app.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
-  if (!el || el.disabled) return;
-  const before = run && run.phase;
+  if (!el || el.disabled || busy) return;
+  const before = run && run.phase, was = screen;
   actions[el.dataset.act](el.dataset.id);
-  save(); render();
-  if (run && run.phase !== before) {
-    window.scrollTo(0, 0);
-    if (run.phase === 'shop' || run.phase === 'won') tone([523, 659, 784, 1047, 1319]);
+  save();
+  if (before === 'play' && run.phase !== 'play' && screen === 'game') {
+    // let the last fight play out before moving on
+    busy = true;
+    const next = run.phase; run.phase = 'play'; render(); run.phase = next;
+    app.classList.add('frozen');
+    setTimeout(() => {
+      busy = false; app.classList.remove('frozen'); render(); window.scrollTo(0, 0);
+      tone(next === 'lost' ? [330, 262, 196, 131] : [523, 659, 784, 1047, 1319], 'square');
+    }, 2000);
+    return;
   }
+  render();
+  if (screen !== was || (run && run.phase !== before)) window.scrollTo(0, 0);
 });
 
 // keyboard: 1-9 picks a card of that digit
 document.addEventListener('keydown', e => {
-  if (screen === 'title' || !run || run.phase !== 'play') return;
+  if (screen !== 'game' || busy || !run || run.phase !== 'play') return;
   const c = run.round.hand.find(x => String(x.digit) === e.key && x.edition !== 'wild');
   if (c) { ui.card = c.id; render(); }
 });
 
 const saved = load();
-if (saved && saved.run) { run = saved.run; notes = saved.notes || {}; sound = saved.sound !== false; }
+if (saved) { run = saved.run; notes = saved.notes || {}; sound = saved.sound !== false; music = saved.music !== false; crt = saved.crt !== false; }
+Scene.set({ calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
 resetUi(); render();
 })();

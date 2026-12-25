@@ -178,7 +178,7 @@ function startRound(run) {
     boss: bossId, solution, grid: puzzle, given: puzzle.map(Boolean), hidden,
     pile: shuffle(run, run.deck.map(c => ({ ...c }))), hand: [],
     score: 0, target: targetFor(run.ante, run.blind), hearts, maxHearts: hearts,
-    discards: bossId === 'anchor' ? 0 : 3 + (has(run, 'bin') ? 3 : 0), streak: 0,
+    discards: bossId === 'anchor' ? 0 : 3 + (has(run, 'bin') ? 3 : 0), streak: 0, mistakes: 0,
   };
   run.phase = 'play';
   draw(run);
@@ -217,7 +217,7 @@ function play(run, cardId, cell) {
   const digit = card.edition === 'wild' ? r.solution[cell] : card.digit;
   r.hand.splice(i, 1);
   if (digit !== r.solution[cell]) {
-    r.hearts--; r.streak = 0;
+    r.hearts--; r.streak = 0; r.mistakes++;
     if (boss(run) === 'tax') run.money = Math.max(0, run.money - 3);
     draw(run);
     checkEnd(run);
@@ -264,8 +264,34 @@ function win(run) {
   run.money += reward + hearts + interest;
   run.payout = { reward, hearts, interest, total: reward + hearts + interest };
   if (run.ante === ANTES && run.blind === 2) { run.phase = 'won'; return; }
-  run.phase = 'shop';
+  run.phase = 'chest';
+  run.chest = stockChest(run);
   stockShop(run);
+}
+
+/* Treasure for clearing a round. Bosses and flawless rounds pay better. */
+function stockChest(run) {
+  const isBoss = run.blind === 2, rich = isBoss || !run.round.mistakes;
+  const options = [{ kind: 'money', amount: (isBoss ? 6 : 3) + randInt(run, 3) + (rich ? 1 : 0) }];
+  const tonics = Object.keys(TONICS), editions = Object.keys(EDITIONS);
+  options.push({ kind: 'card', card: { id: run.nextId++, digit: 1 + randInt(run, 9), edition: editions[randInt(run, editions.length)] } });
+  const free = shuffle(run, Object.keys(RELICS).filter(id => !has(run, id)));
+  if (isBoss && run.relics.length < MAX_RELICS && free.length) options.push({ kind: 'relic', id: free[0] });
+  else if (run.tonics.length < MAX_TONICS) options.push({ kind: 'tonic', id: tonics[randInt(run, tonics.length)] });
+  else options.push({ kind: 'money', amount: 5 });
+  return { boss: isBoss, flawless: !run.round.mistakes, options };
+}
+
+function claim(run, index) {
+  const o = run.phase === 'chest' && run.chest.options[index];
+  if (!o) return false;
+  if (o.kind === 'money') run.money += o.amount;
+  else if (o.kind === 'card') run.deck.push({ ...o.card });
+  else if (o.kind === 'relic') run.relics.push(o.id);
+  else run.tonics.push(o.id);
+  run.chest = null;
+  run.phase = 'shop';
+  return true;
 }
 
 function stockShop(run) {
@@ -347,6 +373,6 @@ function useTonic(run, index, cardId) {
 
 const api = { rand, UNITS, PEERS, candidates, singlesSolvable, makePuzzle, EDITIONS, RELICS, TONICS, BOSSES, BLINDS, ANTES,
   MAX_RELICS, MAX_TONICS, targetFor, newRun, handSize, startRound, scoreFor, completedUnits, play, discard, canBuy, buy,
-  reroll, sellRelic, nextRound, useTonic };
+  reroll, sellRelic, nextRound, useTonic, claim };
 if (typeof module !== 'undefined') module.exports = api; else root.NF = api;
 })(this);
