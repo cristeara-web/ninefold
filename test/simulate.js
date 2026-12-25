@@ -21,7 +21,7 @@ function bot(seed, errorRate) {
       if (best) { NF.play(run, best.card.id, best.c); n++; }
       else if (!NF.discard(run, r.hand.map(c => c.id))) run.phase = 'lost';
     }
-    if (run.phase === 'chest') NF.claim(run, run.chest.options.length - 1);
+    if (run.phase === 'chest') { const o = run.chest.options, i = o.findIndex(x => x.kind === "relic"); NF.claim(run, Math.max(0, i)); }
     if (run.phase === 'shop') {
       rounds++; placed.push(n);
       run.shop.items.forEach((it, i) => it.kind === 'relic' && NF.buy(run, i));

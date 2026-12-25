@@ -54,8 +54,8 @@ test('clearing a round opens a chest, then the shop', () => {
   assert.strictEqual(run.chest.options.length, 3);
   assert.strictEqual(NF.buy(run, 0), false);
   const money = run.money;
-  assert.ok(NF.claim(run, 0));
-  assert.ok(run.money > money);
+  assert.ok(NF.claim(run, -1));
+  assert.strictEqual(run.money, money + NF.SKIP_GOLD);
   assert.strictEqual(run.phase, 'shop');
 });
 
@@ -67,4 +67,34 @@ test('one free hint per puzzle, pointing at a correct empty cell', () => {
   assert.strictEqual(NF.hint(run), null);
   NF.startRound(run);
   assert.ok(NF.hint(run));
+});
+
+test('chips charge powers, and powers spend the charge', () => {
+  const run = NF.newRun(7); NF.startRound(run);
+  run.round.target = 1e9;
+  assert.strictEqual(NF.usePower(run, 'ward'), null);
+  const card = run.round.hand.find(c => fits(run, c) >= 0);
+  NF.play(run, card.id, fits(run, card));
+  assert.ok(run.charge > 0);
+  run.charge = 600; run.powers = ['ward', 'meteor'];
+  assert.ok(NF.usePower(run, 'ward'));
+  const c = run.round.hand[0];
+  const bad = run.round.solution.findIndex((d, i) => !run.round.grid[i] && d !== c.digit);
+  assert.ok(NF.play(run, c.id, bad).warded);
+  assert.strictEqual(run.round.hearts, 3);
+  assert.strictEqual(NF.usePower(run, 'meteor').placed.length, 3);
+  assert.strictEqual(run.charge, 600 - 80 - 220);
+});
+
+test('reward draft: three rarities, reroll costs gold, old saves still load', () => {
+  const run = NF.newRun(8); NF.startRound(run);
+  run.round.target = 1;
+  const card = run.round.hand.find(c => fits(run, c) >= 0);
+  NF.play(run, card.id, fits(run, card));
+  assert.ok(run.chest.options.every(o => o.rarity));
+  run.money = 10;
+  assert.ok(NF.rerollChest(run));
+  assert.strictEqual(run.money, 8);
+  delete run.powers; delete run.up; delete run.charge;
+  assert.deepStrictEqual(NF.migrate(run).powers, ['ward']);
 });

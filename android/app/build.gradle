@@ -8,7 +8,7 @@ android {
         minSdk 26
         targetSdk 34
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
-        versionName '0.3.0'
+        versionName '0.4.0'
     }
     // CI supplies one reused key so that a new build can install over the old one
     if (System.getenv('NINEFOLD_KEYSTORE')) {

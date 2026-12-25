@@ -3,5 +3,5 @@ const fs = require('fs');
 const read = f => fs.readFileSync(`${__dirname}/src/${f}`, 'utf8');
 const html = read('page.html')
   .replace('/*STYLE*/', () => read('style.css'))
-  .replace('/*SCRIPT*/', () => ['engine.js', 'pixel.js', 'scene.js', 'ui.js'].map(read).join('\n'));
+  .replace('/*SCRIPT*/', () => ['engine.js', 'classic.js', 'pixel.js', 'scene.js', 'fx.js', 'ui.js'].map(read).join('\n'));
 fs.writeFileSync(`${__dirname}/index.html`, html);

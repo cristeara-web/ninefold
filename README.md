@@ -6,16 +6,13 @@ A roguelike sudoku: play digit cards from your hand onto the board, score **chip
 
 Open `index.html` in any modern browser. No server or dependencies.
 
-## Rules
+## Modes
 
-- Tap a card, then the cell where that digit belongs. Wrong placement: lose a heart and the card.
-- Clear a round by reaching its target score. The board does not need to be finished.
-- Streaks and completed rows, columns and boxes raise your score.
-- A run is 6 antes of 3 rounds; the third is a boss with a special rule.
-- Between rounds, buy relics (permanent effects), tonics (one-use) and special cards.
-- Each correct number sends your adventurer to defeat a monster. Cleared rounds open treasure chests, and trophies unlock outfits.
+**Quest:** tap a card, then the square where that digit belongs. Reach the target score to clear each round (6 antes of 3 rounds, the third a boss). Chips charge your active powers and are banked for permanent Armory upgrades. After each round, draft one of three rewards of varying rarity.
 
-Every puzzle is solvable with singles only, so you never have to guess.
+**Classic Sudoku:** Easy, Medium, Hard or Extreme. Fill the whole board with 5 hearts, one free hint and one perk picked from three.
+
+Every puzzle has exactly one solution. Easy, Medium and Quest boards need only simple singles; Hard also needs pairs and box-line logic; Extreme goes beyond that.
 
 ## Develop
 
