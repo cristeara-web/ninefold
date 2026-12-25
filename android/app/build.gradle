@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.cristeara.ninefold'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.cristeara.ninefold'
+        minSdk 26
+        targetSdk 34
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName '0.1.0'
+    }
+}
+
+// The game itself is the index.html at the repository root
+tasks.register('copyGame', Copy) {
+    from rootProject.file('../index.html')
+    into file('src/main/assets')
+}
+preBuild.dependsOn 'copyGame'

@@ -23,3 +23,9 @@ Every puzzle is solvable with singles only, so you never have to guess.
     npm run simulate   # balance check with a bot
 
 `src/engine.js` holds the rules (no DOM), `src/ui.js` the interface. Relics, tonics and bosses are plain objects at the top of the engine.
+
+## Android
+
+Every push to `main` builds an APK with GitHub Actions and attaches it to a new entry under **Releases**. To build locally (Android SDK and Gradle 8.11+ required): `gradle -p android assembleDebug`.
+
+These are debug builds. Each CI build is signed with a fresh key, so uninstall the old app before installing a newer one (this clears the saved run).
