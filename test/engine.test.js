@@ -98,3 +98,16 @@ test('reward draft: three rarities, reroll costs gold, old saves still load', ()
   delete run.powers; delete run.up; delete run.charge;
   assert.deepStrictEqual(NF.migrate(run).powers, ['ward']);
 });
+
+test('card potions work on a hand card in a round and on a deck card between rounds', () => {
+  const run = NF.newRun(11); NF.startRound(run);
+  run.tonics = ['wild'];
+  assert.strictEqual(NF.useTonic(run, 0, null), false);
+  assert.ok(NF.useTonic(run, 0, run.round.hand[0].id));
+  assert.strictEqual(run.round.hand[0].edition, 'wild');
+  run.phase = 'shop'; run.tonics = ['wild'];
+  const card = run.deck.find(c => !c.edition);
+  assert.ok(NF.enchant(run, 0, card.id));
+  assert.strictEqual(card.edition, 'wild');
+  assert.strictEqual(run.tonics.length, 0);
+});

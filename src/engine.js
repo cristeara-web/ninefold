@@ -471,6 +471,18 @@ function nextRound(run) {
   run.phase = 'ready';
 }
 
+const targetsCard = id => !!TONICS[id] && (!!TONICS[id].edition || id === 'burn');
+
+/* Between rounds, a card potion can be used on any card in the deck. */
+function enchant(run, index, cardId) {
+  const id = run.tonics[index], card = run.deck.find(c => c.id === cardId);
+  if ((run.phase !== 'shop' && run.phase !== 'ready') || !targetsCard(id) || !card) return false;
+  run.tonics.splice(index, 1);
+  if (id === 'burn') run.deck = run.deck.filter(c => c !== card);
+  else card.edition = TONICS[id].edition;
+  return true;
+}
+
 function useTonic(run, index, cardId) {
   const id = run.tonics[index], r = run.round, t = TONICS[id];
   if (!t || run.phase !== 'play') return false;
@@ -499,6 +511,6 @@ function useTonic(run, index, cardId) {
 const api = { rand, UNITS, PEERS, candidates, singlesSolvable, makePuzzle, EDITIONS, RELICS, TONICS, BOSSES, BLINDS, ANTES,
   MAX_RELICS, MAX_TONICS, targetFor, newRun, handSize, startRound, scoreFor, completedUnits, play, discard, canBuy, buy,
   reroll, sellRelic, nextRound, useTonic, claim, hint,
-  POWERS, MAX_POWERS, MAX_CHARGE, SKIP_GOLD, rerollChest, usePower, migrate };
+  targetsCard, enchant, POWERS, MAX_POWERS, MAX_CHARGE, SKIP_GOLD, rerollChest, usePower, migrate };
 if (typeof module !== 'undefined') module.exports = api; else root.NF = api;
 })(this);

@@ -42,7 +42,7 @@ function checkTrophies() {
   }
 }
 
-const resetUi = () => { ui = { card: null, cell: null, discarding: null, flash: null, wrong: null, last: null, digit: null, wave: {}, seen: new Set() }; };
+const resetUi = () => { ui = { card: null, cell: null, discarding: null, flash: null, wrong: null, last: null, digit: null, target: null, picker: null, wave: {}, seen: new Set() }; };
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 const save = () => { try {
   localStorage.setItem(KEY, JSON.stringify({ run, notes, sound, music, scan: crt }));
@@ -269,7 +269,7 @@ function play() {
     <div class="bar"><i id="progress" style="width:${Math.min(100, 100 * r.score / r.target)}%"></i></div>
     ${boss ? `<p class="boss" style="font-size:13px">${boss.text}</p>` : ''}</div>
   <div data-scene></div>
-  <div class="calc">${last}</div>
+  <div class="calc">${ui.target ? `<b class="prompt">Tap a card for ${ui.target.name}</b>${btn('cancel', 'Cancel')}` : last}</div>
   ${grid({ cells: r.grid, given: r.given, hidden: r.hidden, hint: r.hint, marks: notes, focus, sel: ui.cell })}
   <div class="hand">${hand.map(c => btn('card', cardFace(c), `card ${c.edition || ''} ${ui.seen.has(c.id) ? '' : 'new'} ${ui.card === c.id || (ui.discarding && ui.discarding.includes(c.id)) ? 'sel' : ''}`, `data-id="${c.id}"`)).join('')}</div>
   ${powerBar()}
@@ -320,7 +320,19 @@ function cend() {
   ${btn('cnew', `New ${L.name}`, 'primary', `data-id="${game.level}"`)}${btn('go', 'Change difficulty', '', 'data-id="clevel"')}${btn('menu', 'Menu')}`;
 }
 
+/* choose a deck card for a potion: one button per distinct card */
+function picker() {
+  const t = NF.TONICS[run.tonics[ui.picker]];
+  const groups = new Map();
+  for (const c of run.deck) { const k = c.digit + (c.edition || ''); groups.set(k, { card: c, n: (groups.get(k) || { n: 0 }).n + 1 }); }
+  const list = [...groups.values()].sort((a, b) => a.card.digit - b.card.digit);
+  return `${heading('CHOOSE A CARD')}<p class="center"><b>🧪 ${t.name}</b><br>${t.text.replace('the selected card', 'one card in your deck')}</p>
+  <div class="picker">${list.map(({ card, n }) => btn('enchant', `${cardFace(card)}<em>x${n}</em>`, `card ${card.edition || ''}`, `data-id="${card.id}"`)).join('')}</div>
+  ${btn('keep', 'Keep for later')}`;
+}
+
 function shop() {
+  if (ui.picker != null && NF.targetsCard(run.tonics[ui.picker])) return picker();
   const p = run.payout;
   return `<div class="row"><h2>The Stall</h2><span class="price num" style="font-size:22px">$${run.money}</span></div>
   <p class="dim">Round cleared: +$${p.total} (reward $${p.reward}, hearts $${p.hearts}, interest $${p.interest})</p>
@@ -333,6 +345,7 @@ function shop() {
       'item', `data-id="${i}" ${NF.canBuy(run, it) ? '' : 'disabled'}`);
   }).join('')}
   ${btn('reroll', `Reroll · $${run.shop.rerollCost}`, '', run.money < run.shop.rerollCost ? 'disabled' : '')}
+  <div class="chiprow">${run.tonics.map((id, i) => (NF.targetsCard(id) ? btn('choose', `🧪 Use ${NF.TONICS[id].name}`, 'tonic', `data-id="${i}"`) : '')).join('')}</div>
   <p class="dim">Powers: ${run.powers.map(id => NF.POWERS[id].icon + ' ' + NF.POWERS[id].name).join(' · ')} · charge ${run.charge}/${NF.MAX_CHARGE}</p>
   <p class="dim">Your relics (${run.relics.length}/${NF.MAX_RELICS}) · tonics ${run.tonics.length}/${NF.MAX_TONICS}</p>${relicRow(true)}
   ${btn('next', 'Next round', 'primary')}${btn('menu', 'Menu')}`;
@@ -522,7 +535,9 @@ const actions = {
   claim(i) {
     const el = $(`.loot[data-id="${i}"]`), rarity = +i >= 0 ? run.chest.options[+i].rarity : null;
     const at = el && el.getBoundingClientRect();
+    const held = run.tonics.length;
     if (!NF.claim(run, +i)) return;
+    offerPick(held);
     tone([659, 880, 1319], 'square'); Scene.coin();
     if (at) { const spot = { getBoundingClientRect: () => at }; after(() => FX.burst(spot, { rare: ['#5af0ff', '#fff'], epic: ['#c77bff', '#fff'], legendary: ['#ffd23a', '#ff4fa0', '#fff'] }[rarity] || ['#ffd23a'], rarity === 'legendary' ? 60 : 26, 'star')); }
   },
@@ -536,9 +551,11 @@ const actions = {
   },
   power(id) {
     const p = NF.POWERS[id], r = run.round, boss = !!r.boss;
+    ui.target = null;
+    if (run.charge >= p.cost && (id === 'morph' || id === 'sweep') && ui.card == null) { ui.target = { kind: 'power', ref: id, name: p.name }; ui.discarding = null; return; }
     if (run.charge < p.cost) return toast(`${p.name}: ${p.text}. Needs ${p.cost} charge (place correct cards to charge).`);
     const res = NF.usePower(run, id, ui.card);
-    if (!res) return toast(id === 'morph' || id === 'sweep' ? `${p.name}: select a card first.` : `${p.name} can't be used right now.`);
+    if (!res) return toast(id === 'morph' ? 'That card is already Wild. Pick a different one.' : `${p.name} can't be used right now.`);
     ui.card = null; tone([200, 400, 800, 1600], 'sawtooth'); toast(`${p.icon} ${p.name}!`); Scene.say(p.name.toUpperCase() + '!');
     res.placed.forEach(x => scored(x, boss));
     after(() => { FX.flash(id === 'frenzy' ? '#ff7a1a' : '#8a5aff'); FX.ring($('.powers'), '#ffd23a', 200); });
@@ -573,6 +590,12 @@ const actions = {
   card(id) {
     id = +id;
     if (ui.discarding) { const d = ui.discarding; d.includes(id) ? d.splice(d.indexOf(id), 1) : d.push(id); return; }
+    if (ui.target) {
+      const t = ui.target;
+      ui.card = id; ui.target = null;
+      actions[t.kind](t.ref);
+      return;
+    }
     ui.card = ui.card === id ? null : id; ui.cell = null;
   },
   cell(i) {
@@ -602,18 +625,32 @@ const actions = {
   dodiscard() { if (NF.discard(run, ui.discarding)) tone([300, 240]); ui.discarding = null; },
   tonic(i) {
     const t = NF.TONICS[run.tonics[+i]];
+    ui.target = null;
+    if (NF.targetsCard(run.tonics[+i]) && ui.card == null) { ui.target = { kind: 'tonic', ref: i, name: t.name }; ui.discarding = null; return; }
     if (NF.useTonic(run, +i, ui.card)) { toast(`${t.name}: ${t.text}`); ui.card = null; tone([600, 800, 600]); }
-    else toast(t.edition || t.name === 'Cinder' ? `${t.name}: select a card first. ${t.text}.` : 'Your hearts are already full.');
+    else toast('Your hearts are already full.');
   },
   relic(id) {
     if (run.phase === 'shop') { NF.sellRelic(run, id); return; }
     toast(`${NF.RELICS[id].name}: ${NF.RELICS[id].text}`);
   },
-  buy(i) { if (NF.buy(run, +i)) tone([700, 900]); },
+  buy(i) { const held = run.tonics.length; if (NF.buy(run, +i)) { tone([700, 900]); offerPick(held); } },
+  choose(i) { ui.picker = +i; lastKey = ''; },
+  keep() { ui.picker = null; lastKey = ''; },
+  enchant(id) {
+    const t = NF.TONICS[run.tonics[ui.picker]];
+    if (!NF.enchant(run, ui.picker, +id)) return;
+    const card = run.deck.find(c => c.id === +id);
+    ui.picker = null; lastKey = ''; tone([600, 800, 1200], 'square');
+    toast(card ? `${t.name}: your ${card.digit} is now ${NF.EDITIONS[card.edition].name}.` : 'Card destroyed.');
+    after(() => { if (card) FX.edition(card.edition, app); });
+  },
+  cancel() { ui.target = null; },
   reroll() { NF.reroll(run); },
   next() { NF.nextRound(run); resetUi(); },
 };
 
+function offerPick(held) { if (run.tonics.length > held && NF.targetsCard(run.tonics[held])) { ui.picker = held; lastKey = ''; } }
 function commit() { save(); storeClassic(); }
 function finish() { render(); effects.splice(0).forEach(f => f()); }
 function handle(act, id) {
