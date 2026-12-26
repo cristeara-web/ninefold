@@ -22,6 +22,12 @@ Every puzzle has exactly one solution. Easy, Medium and Quest boards need only s
 
 `src/engine.js` holds the rules (no DOM), `src/ui.js` the interface. Relics, tonics and bosses are plain objects at the top of the engine.
 
+## iPhone and iPad
+
+The game is also an installable web app. Turn on GitHub Pages once (**Settings → Pages → Source: GitHub Actions**; free plans need the repository to be public), then run **Actions → Deploy web app**. On the iPhone, open the site in Safari, tap **Share**, then **Add to Home Screen**. It runs full screen and works offline.
+
+To move a Quest run between phones, use a backup code (Save / Load).
+
 ## Android
 
 Every push to `main` builds an APK with GitHub Actions and attaches it to a new entry under **Releases**. To build locally (Android SDK and Gradle 8.11+ required): `gradle -p android assembleDebug`.

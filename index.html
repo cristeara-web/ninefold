@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ninefold">
+<meta name="theme-color" content="#0d0724">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Ninefold Quest</title>
 <meta name="claude:search" content="Ninefold Quest is an 80s arcade style roguelike sudoku. You play digit cards onto a sudoku board, and each correct number makes a pixel adventurer defeat a monster as he walks through changing lands. It has treasure chests, a shop, bosses and trophies.">
 <style>
@@ -177,6 +184,14 @@ textarea{width:100%;margin:8px 0;background:#0d0724;color:var(--paper);border:1p
 .picker{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .picker .card{max-width:none;width:100%;height:62px}
 .picker em{font:700 9px system-ui;opacity:.6}
+
+/* ---- iPhone: notch and home bar, no double-tap zoom or long-press menus ---- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-touch-callout:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-appearance:none;appearance:none}
+textarea{font-size:16px;-webkit-user-select:text}
+#toast{margin-bottom:env(safe-area-inset-bottom)}
+@media (max-height:700px){.playing .scene{width:62%}.playing .hud{font-size:12px}.playing .hand{min-height:56px}.playing .card{height:50px}.playing .pad .card{height:44px}}
 
 </style>
 </head>
@@ -1345,8 +1360,8 @@ setInterval(() => {
   if (step % 2 === 0) note(BASS[step >> 2] + (step % 4 ? 12 : 0), 'triangle', 0.06, 0.18);
   step = (step + 1) % LEAD.length;
 }, 160);
-const wake = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch {} };
-document.addEventListener('pointerdown', wake);
+const wake = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== 'running') audio.resume(); } catch {} };
+['pointerdown', 'touchend', 'click'].forEach(type => document.addEventListener(type, wake));
 
 // ---------- saved runs ----------
 const SLOTS_KEY = 'ninefold-slots-v1';
@@ -1771,10 +1786,10 @@ const actions = {
   export() {
     backup = btoa(JSON.stringify(snapshot()));
     const box = document.getElementById('code');
-    box.value = backup; box.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch {}
-    toast(ok ? 'Code copied. Paste it somewhere safe.' : 'Select the code and copy it.');
+    box.value = backup; box.select(); box.setSelectionRange(0, backup.length);
+    const done = ok => toast(ok ? 'Code copied. Paste it somewhere safe.' : 'Select the code and copy it.');
+    const fallback = () => { let ok = false; try { ok = document.execCommand('copy'); } catch {} done(ok); };
+    if (navigator.clipboard) navigator.clipboard.writeText(backup).then(() => done(true), fallback); else fallback();
   },
   import() {
     const text = document.getElementById('code').value.trim();
@@ -1959,6 +1974,15 @@ Scene.set({ calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
 resetUi(); render();
 })();
 
+</script>
+<script>
+// installable, offline web app when served from its own site (not the Android app or a preview frame)
+if (location.protocol === 'https:' && window.top === window && 'serviceWorker' in navigator) {
+  const link = document.createElement('link');
+  link.rel = 'manifest'; link.href = 'manifest.webmanifest';
+  document.head.appendChild(link);
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>

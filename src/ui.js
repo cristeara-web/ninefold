@@ -89,8 +89,8 @@ setInterval(() => {
   if (step % 2 === 0) note(BASS[step >> 2] + (step % 4 ? 12 : 0), 'triangle', 0.06, 0.18);
   step = (step + 1) % LEAD.length;
 }, 160);
-const wake = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch {} };
-document.addEventListener('pointerdown', wake);
+const wake = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== 'running') audio.resume(); } catch {} };
+['pointerdown', 'touchend', 'click'].forEach(type => document.addEventListener(type, wake));
 
 // ---------- saved runs ----------
 const SLOTS_KEY = 'ninefold-slots-v1';
@@ -515,10 +515,10 @@ const actions = {
   export() {
     backup = btoa(JSON.stringify(snapshot()));
     const box = document.getElementById('code');
-    box.value = backup; box.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch {}
-    toast(ok ? 'Code copied. Paste it somewhere safe.' : 'Select the code and copy it.');
+    box.value = backup; box.select(); box.setSelectionRange(0, backup.length);
+    const done = ok => toast(ok ? 'Code copied. Paste it somewhere safe.' : 'Select the code and copy it.');
+    const fallback = () => { let ok = false; try { ok = document.execCommand('copy'); } catch {} done(ok); };
+    if (navigator.clipboard) navigator.clipboard.writeText(backup).then(() => done(true), fallback); else fallback();
   },
   import() {
     const text = document.getElementById('code').value.trim();

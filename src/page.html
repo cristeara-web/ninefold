@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ninefold">
+<meta name="theme-color" content="#0d0724">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Ninefold Quest</title>
 <meta name="claude:search" content="Ninefold Quest is an 80s arcade style roguelike sudoku. You play digit cards onto a sudoku board, and each correct number makes a pixel adventurer defeat a monster as he walks through changing lands. It has treasure chests, a shop, bosses and trophies.">
 <style>
@@ -14,6 +21,15 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 /*SCRIPT*/
+</script>
+<script>
+// installable, offline web app when served from its own site (not the Android app or a preview frame)
+if (location.protocol === 'https:' && window.top === window && 'serviceWorker' in navigator) {
+  const link = document.createElement('link');
+  link.rel = 'manifest'; link.href = 'manifest.webmanifest';
+  document.head.appendChild(link);
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>

@@ -169,3 +169,11 @@ textarea{width:100%;margin:8px 0;background:#0d0724;color:var(--paper);border:1p
 .picker{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .picker .card{max-width:none;width:100%;height:62px}
 .picker em{font:700 9px system-ui;opacity:.6}
+
+/* ---- iPhone: notch and home bar, no double-tap zoom or long-press menus ---- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-touch-callout:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-appearance:none;appearance:none}
+textarea{font-size:16px;-webkit-user-select:text}
+#toast{margin-bottom:env(safe-area-inset-bottom)}
+@media (max-height:700px){.playing .scene{width:62%}.playing .hud{font-size:12px}.playing .hand{min-height:56px}.playing .card{height:50px}.playing .pad .card{height:44px}}
