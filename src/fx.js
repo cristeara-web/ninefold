@@ -28,7 +28,7 @@ function add(p) {
 }
 
 function frame(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
   g.clearRect(0, 0, W, H);
   parts = parts.filter(p => {
     if (p.delay > 0) { p.delay -= dt; if (p.shape === 'block') { g.fillStyle = p.color; g.fillRect(p.x, p.y, p.size, p.size); } return true; }

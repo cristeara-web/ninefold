@@ -12,7 +12,15 @@ Open `index.html` in any modern browser. No server or dependencies.
 
 **Classic Sudoku:** Easy, Medium, Hard or Extreme. Fill the whole board with 5 hearts, one free hint and one perk picked from three.
 
-Every puzzle has exactly one solution. Easy, Medium and Quest boards need only simple singles; Hard also needs pairs and box-line logic; Extreme goes beyond that.
+**Race:** up to 8 players share a room code and solve the same boards against one clock. The most squares solved wins.
+
+**Word Hunt (bonus):** a newspaper-style word search on three difficulties.
+
+**High scores:** weekly and all-time boards for every mode. Scores are reported by the game itself, so treat them as friendly competition rather than cheat-proof.
+
+The online parts use a small Cloudflare Worker (`server/worker.js`, Durable Objects) at `ninefold.cristeara.workers.dev`.
+
+Every sudoku has exactly one solution. Easy, Medium and Quest boards need only simple singles; Hard also needs pairs and box-line logic; Extreme goes beyond that.
 
 ## Develop
 

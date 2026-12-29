@@ -177,3 +177,38 @@ button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webk
 textarea{font-size:16px;-webkit-user-select:text}
 #toast{margin-bottom:env(safe-area-inset-bottom)}
 @media (max-height:700px){.playing .scene{width:62%}.playing .hud{font-size:12px}.playing .hand{min-height:56px}.playing .card{height:50px}.playing .pad .card{height:44px}}
+
+/* ---- race, word hunt, leaderboards, tutorials ---- */
+input{width:100%;min-width:0;font:700 16px ui-monospace,monospace;background:#0d0724;color:var(--paper);border:2px solid var(--line);border-radius:9px;padding:10px;margin:8px 0;-webkit-user-select:text;user-select:text}
+#rcode{text-transform:uppercase;letter-spacing:6px;text-align:center;margin:0}
+.panel>button.primary{width:100%}
+.racebtn{border-color:var(--good)}button small{font-size:9px;color:var(--chips)}
+button.small{padding:2px 8px;font-size:10px}
+.tabs button{padding:6px 8px;font-size:10px}
+.lb{list-style:none;display:flex;flex-direction:column;gap:4px}
+.lb li{display:flex;gap:8px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.lb li>span{width:24px;text-align:center}.lb b{flex:1;white-space:nowrap;overflow:hidden}
+.lb em{font-style:normal;font-weight:700;color:var(--brass)}.lb small{color:var(--dim);font-size:10px}
+.lb li.you{border-color:var(--brass);background:#3a2468}.lb li.gone{opacity:.55}
+.lb u{display:inline-block;width:8px;height:8px;margin-right:6px;text-decoration:none}
+.code{font-size:30px;letter-spacing:6px}
+.ws{display:grid;background:var(--paper);border:2px solid var(--brass);border-radius:8px;overflow:hidden;touch-action:none;box-shadow:0 0 18px #ffd23a55}
+.ws div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;color:var(--ink);font-weight:700;font-size:clamp(13px,4.6vw,20px);min-width:0;-webkit-user-select:none;user-select:none;cursor:pointer}
+.ws .got{background:#9fe8a8}.ws .mark{box-shadow:inset 0 0 0 3px #1faa55}.ws .sel,.ws .trace{background:var(--brass)}
+.ws .wave{animation:wave .5s both ease-out}
+.wordlist{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-weight:700;letter-spacing:1px}
+.wordlist .found{color:var(--good);text-decoration:line-through;opacity:.6}
+#tut{position:fixed;inset:0;z-index:20}
+.tut-shade{position:absolute;inset:0;background:#05021acc}
+.tut-spot{position:absolute;border:3px solid var(--brass);border-radius:10px;box-shadow:0 0 0 100vmax #05021acc,0 0 18px var(--brass);animation:ready 1s ease-in-out infinite}
+.tut-finger{position:absolute;font-size:30px;line-height:1;animation:point .7s ease-in-out infinite;z-index:2}
+@keyframes point{50%{transform:translateY(7px)}}
+.tut-wrap{position:absolute;left:0;right:0;display:flex;justify-content:center;padding:14px}
+.tut-wrap.top{top:env(safe-area-inset-top)}.tut-wrap.bottom{bottom:env(safe-area-inset-bottom)}.tut-wrap.mid{top:0;bottom:0;align-items:center}
+.tut-card{position:relative;width:100%;max-width:380px;background:var(--bg2);border:2px solid var(--brass);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;animation:pop .3s ease-out}
+.tut-art{font-size:34px;text-align:center}
+.demo{display:flex;gap:6px;justify-content:center;align-items:center;font-size:18px}
+.demo i{font-style:normal;font-weight:700;background:var(--paper);color:var(--ink);border-radius:7px;padding:6px 9px;animation:deal .5s both}
+.demo i:nth-child(2){animation-delay:.2s}.demo i:nth-child(3){animation-delay:.4s}.demo i:nth-child(4){animation-delay:.6s}.demo i:nth-child(5){animation-delay:.8s}
+.demo i.good{background:var(--good)}.demo i.bad{background:var(--mult)}
+.playing .wordlist{font-size:12px}

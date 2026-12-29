@@ -5,7 +5,7 @@ import android.os.Bundle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
-/** Full-screen WebView around the bundled game. No permissions, fully offline. */
+/** Full-screen WebView around the bundled game. Plays offline; the network is only used for leaderboards and races. */
 public class MainActivity extends Activity {
     private WebView web;
 

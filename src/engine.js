@@ -254,6 +254,7 @@ function place(run, card, cell) {
   r.streak++;
   if (r.frenzy > 0) r.frenzy--;
   r.score += res.total;
+  run.total = (run.total || 0) + res.total;
   run.money += res.money;
   run.best = Math.max(run.best, res.total);
   const gain = Math.round(res.chips * (1 + 0.25 * run.up.charge));

@@ -42,7 +42,7 @@ const rnd = n => Math.floor(Math.random() * n);
 const pick = a => a[rnd(a.length)];
 let biome = BIOMES[0], outfit = 'ranger', hearts = 3, dist = 0, t = 0;
 let hero = { x: 34, jump: 0, vy: 0, state: 'walk', timer: 0 };
-let monster = null, queue = [], particles = [], texts = [], props = [], coins = [], bubble = null;
+let crew = null, seenCells = {}, slashes = {}, monster = null, queue = [], particles = [], texts = [], props = [], coins = [], bubble = null;
 let nextEvent = 3, shake = 0, flash = 0, calm = false, muted = false, onSound = () => {};
 
 const hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
@@ -163,6 +163,31 @@ function prop(x, i) {
   else { for (let k = 0; k < h; k += 3) rect(x + k / 4, y - h + h - k - 3, 9 - k / 2, 3, '#14060c'); rect(x + 3, y - 3, 3, 1, '#ff8a3a'); }
 }
 
+/* everyone else in the race room walks the same road: ahead or behind by squares solved */
+function rivalX(p, me) { return Math.max(2, Math.min(W - 14, hero.x + (p.cells - me.cells) * 2.5 + (p.order - me.order) * 11)); }
+function tag(name, x, order, color) {
+  g.font = 'bold 5px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const label = name.slice(0, 7), y = GROUND - 17 - (order % 3) * 6, w = g.measureText(label).width + 3;
+  rect(x + 6 - w / 2, y - 3, w, 6, '#000a'); g.fillStyle = color === '#3f9a5a' ? '#8affb0' : '#fff'; g.fillText(label, x + 6, y);
+  rect(x + 6 - w / 2, y + 3, w, 1, color);
+}
+function rivals() {
+  const me = crew.find(p => p.you);
+  if (!me) return;
+  for (const p of crew) {
+    if (p.you) continue;
+    const x = rivalX(p, me), skin = { h: '#5a3a2a', s: '#f4c49a', k: '#1b1330', t: p.color, c: '#222a', b: '#5a3a2a', p: '#4a4a7a', d: '#2a1c20' };
+    if (p.out) { rect(x - 2, GROUND - 4, 11, 4, p.color); rect(x + 9, GROUND - 5, 5, 5, '#f4c49a'); }
+    else {
+      const frame = Math.floor(t * 7 + p.order) % 4, y = GROUND - 13 + (frame % 2 ? -1 : 0);
+      sprite(HERO_TOP, skin, x, y); sprite(LEGS[frame], skin, x, y + 10);
+      if (slashes[p.name] > t) { rect(x + 10, y + 7, 8, 2, '#e8f4ff'); rect(x + 16, y + 2, 2, 8, '#fff8'); }
+    }
+    tag(p.name, x, p.order, p.color);
+  }
+  tag('YOU', hero.x, me.order, me.color);
+}
+
 function draw() {
   g.setTransform(K, 0, 0, K, 0, 0);
   g.save();
@@ -179,8 +204,9 @@ function draw() {
   layer(1, 11, (x, i) => { rect(x, GROUND + 5 + hash(i) * 7, 2, 1, '#ffffff30'); if (hash(i + 2) > .7) rect(x, GROUND - 1, 1, 1, biome.ground); });
   for (const c of coins) { const w = Math.abs(Math.sin(t * 6)) * 4 + 1; rect(c.x - w / 2, GROUND - 7, Math.ceil(w), 5, '#ffd23a'); }
 
+  if (crew) rivals();
   // hero
-  const o = OUTFITS[outfit], pal = { h: o.h, s: '#f4c49a', k: '#1b1330', t: o.t, c: o.c, b: '#5a3a2a', p: '#4a4a7a', d: '#2a1c20' };
+  const o = crew ? { ...OUTFITS[outfit], t: (crew.find(p => p.you) || {}).color || OUTFITS[outfit].t } : OUTFITS[outfit], pal = { h: o.h, s: '#f4c49a', k: '#1b1330', t: o.t, c: o.c, b: '#5a3a2a', p: '#4a4a7a', d: '#2a1c20' };
   const moving = hero.state === 'walk' || hero.state === 'run';
   const frame = moving ? Math.floor(t * (hero.state === 'run' ? 12 : 7)) % 4 : 1;
   const hx = hero.x + (hero.state === 'attack' ? 5 : hero.state === 'hurt' ? -5 : hero.state === 'trip' ? 3 : 0);
@@ -234,6 +260,11 @@ requestAnimationFrame(loop);
 
 root.Scene = {
   canvas, OUTFITS, travel, attack, hurt, cheer, fall, coin, say,
+  party(list) {
+    crew = list;
+    for (const p of list || []) { if (p.cells > (seenCells[p.name] ?? p.cells)) slashes[p.name] = t + .4; seenCells[p.name] = p.cells; }
+    if (!list) seenCells = {};
+  },
   set(o) { if (o.outfit && OUTFITS[o.outfit]) outfit = o.outfit; if (o.hearts != null) hearts = o.hearts; if (o.calm != null) calm = o.calm; },
   revive() { hero.state = 'walk'; },
   onSound(fn) { onSound = fn; },

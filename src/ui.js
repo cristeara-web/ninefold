@@ -146,7 +146,10 @@ function title() {
   <nav class="menu">
   ${live() ? btn('continue', `▶ Continue Quest · Ante ${run.ante}`, 'primary') : ''}
   ${btn('new', live() ? 'New Quest' : '▶ Start Quest', live() ? '' : 'primary')}
+  ${btn('race', '⚔ Race · Head to Head', 'racebtn')}
   ${btn('go', '▦ Classic Sudoku', 'classic', 'data-id="clevel"')}
+  ${btn('wmenu', '🔤 Word Hunt <small>BONUS</small>', 'classic')}
+  ${btn('boards', '🏆 High Scores')}
   ${btn('go', `<span>⚒ Armory</span>${bankChip()}`, 'row', 'data-id="armory"')}
   <div class="row">${btn('go', '💾 Save / Load', 'grow', 'data-id="saves"')}${btn('go', '★ Trophies', 'grow', 'data-id="trophies"')}</div>
   <div class="row">${btn('go', '? How to play', 'grow', 'data-id="help"')}${btn('go', '⚙ Options', 'grow', 'data-id="options"')}</div></nav>`;
@@ -159,6 +162,9 @@ function help() {
   <div class="panel"><h3>Chips</h3><p>Every chip you earn does two jobs: it <b>charges your powers</b> during a Quest, and it goes into your <b>Bank</b> to buy permanent upgrades in the Armory.</p></div>
   <div class="panel"><h3>Rewards</h3><p>After each round, draft one of three rewards. Rarer ones show up deeper in, after bosses and after flawless rounds. Reroll for gold, or skip for gold.</p></div>
   <div class="panel"><h3>Classic Sudoku</h3><p>Pick a difficulty and one of three perks, then fill the whole board with 5 hearts. Tap a square, then a number.</p></div>
+  <div class="panel"><h3>Race</h3><p>Join up to 8 players in a room. Everyone solves the same boards against the clock; the most squares wins.</p></div>
+  <div class="panel"><h3>Word Hunt</h3><p>Swipe the hidden words. Each one slays a monster.</p></div>
+  ${btn('replay', 'Show the visual tutorials again')}
   ${btn('menu', 'Back', 'primary')}`;
 }
 
@@ -359,25 +365,31 @@ function end() {
   ${btn('new', 'New run', 'primary')}${btn('menu', 'Menu')}`;
 }
 
+/*MODES*/
 let screen = 'title';
 let lastKey = '', shownScore = 0;
-const key = () => (screen === 'game' ? 'q-' + run.phase : screen === 'classic' ? 'c-' + game.phase : screen);
+const key = () => (screen === 'game' ? 'q-' + run.phase : screen === 'classic' ? 'c-' + game.phase : screen === 'word' ? 'w-' + word.phase
+  : screen === 'race' ? 'r-' + (race.view !== 'room' ? 'menu' : race.room.status === 'playing' && race.game && !race.game.out ? 'play' : race.room.status === 'playing' ? 'out' : race.room.status) : screen);
 function render() {
-  const views = { title, help, options, trophies, saves, armory, clevel };
+  const views = { title, help, options, trophies, saves, armory, clevel, wlevel, boards, name: namescreen, race: raceView };
+  const words = { perk: wperk, play: wplay, won: wend, lost: wend };
   const classic = { perk: cperk, play: cplay, won: cend, lost: cend };
   const k = key(), fresh = k !== lastKey;
   if (fresh && lastKey) FX.wipe();
   lastKey = k;
-  app.innerHTML = screen === 'game' ? { ready, play, chest, shop, won: end, lost: end }[run.phase]() : screen === 'classic' ? classic[game.phase]() : views[screen]();
+  app.innerHTML = screen === 'game' ? { ready, play, chest, shop, won: end, lost: end }[run.phase]() : screen === 'classic' ? classic[game.phase]() : screen === 'word' ? words[word.phase]() : views[screen]();
   const slot = app.querySelector('[data-scene]');
   if (slot) slot.replaceWith(Scene.canvas);
-  const hp = screen === 'game' && run.round ? run.round.hearts : screen === 'classic' ? game.hearts : 3;
+  const hp = screen === 'game' && run.round ? run.round.hearts : screen === 'classic' ? game.hearts : screen === 'word' ? word.hearts : screen === 'race' && race.game ? race.game.hearts : 3;
   Scene.set({ outfit: profile.outfit, hearts: hp });
   document.body.classList.toggle('crt', crt);
-  app.classList.toggle('playing', k === 'q-play' || k === 'c-play');
+  app.classList.toggle('playing', ['q-play', 'c-play', 'w-play', 'r-play'].includes(k));
+  party();
+  if (screen === 'boards') fetchBoard();
   app.classList.toggle('enter', fresh);
   if (k === 'q-play') { run.round.hand.forEach(c => ui.seen.add(c.id)); countUp(run.round.score, fresh); }
   ui.flash = ui.wrong = null; ui.wave = {};
+  maybeTutorial(k);
 }
 function countUp(to, fresh) {
   const from = fresh ? to : shownScore; shownScore = to;
@@ -398,7 +410,7 @@ const $ = sel => app.querySelector(sel);
 const cellEl = i => $(`.cell[data-id="${i}"]`);
 function waveUnits(cell) {
   const done = NF.UNITS.filter(u => u.cells.includes(cell));
-  const g = screen === 'classic' ? game.grid : run.round.grid;
+  const g = screen === 'classic' ? game.grid : screen === 'race' ? race.game.grid : run.round.grid;
   done.filter(u => u.cells.every(c => g[c])).forEach(u => u.cells.forEach((c, n) => { ui.wave[c] = n * 45; }));
 }
 
@@ -432,6 +444,7 @@ function missed(cell, warded, reborn) {
   after(() => { FX.flash('#ff2a55'); FX.burst($('.hearts'), ['#ff4fa0', '#ff2a55'], 18, 'shard'); if (reborn) FX.confetti(); });
 }
 function roundOver(mistakes, boss) {
+  if (run.phase !== 'play') Net.record('quest', run.total || 0);
   if (run.phase === 'chest' || run.phase === 'won') {
     profile.rounds++;
     if (!mistakes) profile.flawless++;
@@ -486,6 +499,7 @@ function enterDigit(i, d) {
     const best = profile.times[game.level];
     profile.times[game.level] = best ? Math.min(best, game.seconds) : Math.max(1, game.seconds);
     Scene.cheer(); after(() => FX.confetti());
+    Net.record('classic-' + game.level, Math.max(1, game.seconds) + 30 * game.mistakes, true);
   } else if (game.phase === 'lost') Scene.fall();
   checkTrophies();
 }
@@ -600,7 +614,7 @@ const actions = {
   },
   cell(i) {
     i = +i;
-    if (screen === 'classic') { ui.cell = i; ui.digit = null; return; }
+    if (screen === 'classic' || screen === 'race') { ui.cell = i; ui.digit = null; return; }
     const r = run.round;
     if (ui.discarding || r.grid[i] || ui.card == null) { ui.cell = i; ui.card = null; return; }
     if (ui.noting) {
@@ -651,17 +665,18 @@ const actions = {
 };
 
 function offerPick(held) { if (run.tonics.length > held && NF.targetsCard(run.tonics[held])) { ui.picker = held; lastKey = ''; } }
-function commit() { save(); storeClassic(); }
+function commit() { save(); storeClassic(); if (word) storeWord(); }
 function finish() { render(); effects.splice(0).forEach(f => f()); }
 function handle(act, id) {
   const before = key(), sameRun = run, sameGame = game;
-  actions[act](id);
+  (actions[act] || modeActions[act])(id);
   commit();
-  const ended = (before === 'q-play' && screen === 'game' && run === sameRun && run.phase !== 'play') ||
+  const sameWord = before === 'w-play' && screen === 'word' && word.phase !== 'play';
+  const ended = sameWord || (before === 'q-play' && screen === 'game' && run === sameRun && run.phase !== 'play') ||
                 (before === 'c-play' && screen === 'classic' && game === sameGame && game.phase !== 'play');
   if (ended) {
     // let the last fight play out before moving on
-    const holder = before === 'q-play' ? run : game, next = holder.phase;
+    const holder = sameWord ? word : before === 'q-play' ? run : game, next = holder.phase;
     busy = true; holder.phase = 'play'; finish(); holder.phase = next;
     app.classList.add('frozen');
     setTimeout(() => {
@@ -681,7 +696,7 @@ app.addEventListener('click', e => {
 
 // classic clock
 setInterval(() => {
-  if (screen !== 'classic' || !game || game.phase !== 'play' || busy || document.hidden) return;
+  if (screen !== 'classic' || !game || game.phase !== 'play' || busy || document.hidden || Tutorial.open) return;
   game.seconds++;
   const el = document.getElementById('clock');
   if (el) el.textContent = clock(game.seconds);
@@ -690,7 +705,8 @@ setInterval(() => {
 
 // keyboard: 1-9 picks a card (Quest) or enters a number (Classic)
 document.addEventListener('keydown', e => {
-  if (busy || e.target.tagName === 'TEXTAREA' || !(e.key >= '1' && e.key <= '9')) return;
+  if (busy || Tutorial.open || /TEXTAREA|INPUT/.test(e.target.tagName) || !(e.key >= '1' && e.key <= '9')) return;
+  if (key() === 'r-play') return handle('rnum', e.key);
   if (screen === 'classic' && game.phase === 'play') return handle('num', e.key);
   if (screen !== 'game' || run.phase !== 'play') return;
   const c = run.round.hand.find(x => String(x.digit) === e.key && x.edition !== 'wild');
